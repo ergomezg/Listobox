@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { ScreenId } from "@/types/listobox";
 import { useListoBox } from "@/context/ListoBoxContext";
 import { HERO_IMAGES } from "@/mocks/listoboxData";
@@ -22,7 +23,6 @@ export function WizardStep3Screen() {
     state,
     recipes,
     totalPortions,
-    subtotalCOP,
     discountedTotalCOP,
     isRecipeBlockedByAllergen,
     setDietaryFilter,
@@ -50,11 +50,13 @@ export function WizardStep3Screen() {
 
       <div className="px-16 pt-16 pb-120">
         {/* Hero Image */}
-        <div className="h-160 w-full rounded-2xl overflow-hidden bg-warm-sand">
-          <img
+        <div className="relative h-160 w-full rounded-2xl overflow-hidden bg-warm-sand">
+          <Image
             src={HERO_IMAGES.spicesBoard}
             alt="Ingredientes frescos dosificados ListoBox"
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 448px) 100vw, 448px"
+            className="object-cover"
           />
         </div>
 
@@ -118,7 +120,7 @@ export function WizardStep3Screen() {
       <StickyBoxDock
         selectedCount={state.selectedSlots.length}
         targetCount={state.mealsPerWeek}
-        subtotalCOP={subtotalCOP}
+        subtotalCOP={discountedTotalCOP}
         totalPortions={totalPortions}
         onContinue={() => navigateScreen("wizard-step-4")}
       />

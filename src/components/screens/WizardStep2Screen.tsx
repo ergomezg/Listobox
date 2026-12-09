@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   Acorn,
   ArrowRight,
@@ -88,11 +89,13 @@ export function WizardStep2Screen() {
 
       {/* Top Section on Cream Canvas */}
       <div className="px-16 pt-16 pb-20">
-        <div className="h-160 w-full rounded-2xl overflow-hidden bg-warm-sand">
-          <img
+        <div className="relative h-160 w-full rounded-2xl overflow-hidden bg-warm-sand">
+          <Image
             src={HERO_IMAGES.spicesBoard}
             alt="Ingredientes y especias frescas ListoBox"
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 448px) 100vw, 448px"
+            className="object-cover"
           />
         </div>
 
@@ -262,7 +265,7 @@ export function WizardStep2Screen() {
         variant="banner-cta"
         topBannerText={
           <>
-            <span>Haz configurado tus ingredientes favoritos</span>
+            <span>Has configurado tus ingredientes favoritos</span>
             <br />
             <span>vetos médicos y alérgenos</span>
           </>

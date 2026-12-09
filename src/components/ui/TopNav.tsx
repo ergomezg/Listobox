@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Question, User } from "@phosphor-icons/react";
 import { useListoBox } from "@/context/ListoBoxContext";
@@ -39,9 +40,9 @@ export function TopNav({
 
   return (
     <header className="sticky top-0 z-30 shrink-0 bg-cream-canvas pt-[env(safe-area-inset-top)] border-b border-warm-sand">
-      <div className="flex items-center justify-between px-16 py-12">
+      <div className="flex items-center justify-between gap-4 px-8 py-12">
         {/* Left: Back Navigation + Brand Wordmark */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 shrink-0">
           {!isRootScreen && (
             <button
               type="button"
@@ -59,24 +60,27 @@ export function TopNav({
             className="inline-flex items-center min-h-11 min-w-11 text-left cursor-pointer"
             aria-label="Ir al inicio de ListoBox"
           >
-            <img
+            <Image
               src="/LOGO LISTOBOX_SIN_TAG.svg"
               alt="Listobox"
-              role="img"
-              aria-label="Listobox"
-              className="h-28 w-auto object-contain block"
+              width={112}
+              height={28}
+              priority
+              className={`${
+                isRootScreen ? "h-28" : "h-24"
+              } w-auto object-contain block`}
             />
           </button>
         </div>
 
         {/* Center Cut-off Pill */}
-        <div className="inline-flex items-center gap-6 px-12 py-6 rounded-full bg-sage-mist/80 text-deep-forest text-caption font-bold">
-          <span className="w-8 h-8 rounded-full bg-olive-accent inline-block" />
-          <span>{cutOffText}</span>
+        <div className="inline-flex items-center gap-4 px-8 py-6 rounded-full bg-sage-mist/80 text-deep-forest text-micro font-bold whitespace-nowrap min-w-0">
+          <span className="w-8 h-8 rounded-full bg-olive-accent inline-block shrink-0" />
+          <span className="truncate">{cutOffText}</span>
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onHelpClick}

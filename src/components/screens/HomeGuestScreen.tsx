@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   ArrowRight,
   ArrowsLeftRight,
@@ -120,10 +121,13 @@ export function HomeGuestScreen() {
       {/* 1. HERO FULL-BLEED SECTION */}
       <section className="relative w-full pt-16 pb-20 px-16 overflow-hidden">
         <div className="absolute inset-0 z-0 bg-forest-shadow">
-          <img
+          <Image
             src={HERO_IMAGES.homeGuest}
             alt="Ingredientes frescos de cosecha local ListoBox"
-            className="w-full h-full object-cover opacity-85"
+            fill
+            priority
+            sizes="(max-width: 448px) 100vw, 448px"
+            className="object-cover opacity-85"
           />
         </div>
 
@@ -187,10 +191,12 @@ export function HomeGuestScreen() {
               className="rounded-3xl border border-deep-forest/20 bg-surface-white/15 overflow-hidden"
             >
               <div className="relative h-160 w-full bg-warm-sand">
-                <img
+                <Image
                   src={step.imageUrl}
                   alt={step.title}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 448px) 100vw, 448px"
+                  className="object-cover"
                 />
                 <div className="absolute top-12 left-12">
                   <BadgePill variant="lime" icon={step.badgeIcon} uppercase>
