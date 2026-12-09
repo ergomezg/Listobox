@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import {
   Bank,
   CalendarBlank,
@@ -77,11 +78,13 @@ export function ProfileScreen() {
       <section className="px-16 pt-20 pb-20">
         {/* Avatar with Lime Border & Leaf Badge */}
         <div className="relative w-80 h-80 mx-auto">
-          <div className="w-80 h-80 rounded-full overflow-hidden border-4 border-lime-glow bg-warm-sand">
-            <img
+          <div className="relative w-80 h-80 rounded-full overflow-hidden border-4 border-lime-glow bg-warm-sand">
+            <Image
               src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
               alt="Camila Restrepo"
-              className="w-full h-full object-cover"
+              fill
+              sizes="80px"
+              className="object-cover"
             />
           </div>
           <span className="absolute -bottom-2 -right-2 w-28 h-28 rounded-full bg-deep-forest text-lime-glow flex items-center justify-center border-2 border-cream-canvas">
@@ -344,6 +347,7 @@ export function ProfileScreen() {
                     key={allergenId}
                     type="button"
                     onClick={() => toggleAllergen(allergenId)}
+                    aria-label={`Quitar veto de ${option?.title ?? allergenId}`}
                     className="px-12 py-8 rounded-full bg-danger-light border border-danger-border text-danger-dark inline-flex items-center gap-8 text-caption font-extrabold min-h-11 min-w-11 cursor-pointer"
                     title={`Quitar veto de ${option?.title ?? allergenId}`}
                   >

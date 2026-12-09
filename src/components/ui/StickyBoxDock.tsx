@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, ShoppingBag } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { formatCOP } from "@/types/listobox";
 
 export type StickyDockVariant = "banner-cta" | "split-box" | "cta-disclaimer";

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   ArrowRight,
   CalendarCheck,
@@ -113,10 +114,12 @@ export function CheckoutSuccessScreen() {
         </div>
 
         <div className="relative h-120 w-full rounded-2xl overflow-hidden bg-warm-sand mb-12">
-          <img
+          <Image
             src={HERO_IMAGES.boxOpenKitchen}
             alt="Caja Semanal ListoBox"
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 448px) 100vw, 448px"
+            className="object-cover"
           />
           <span className="absolute bottom-8 left-8 inline-flex items-center gap-6 px-10 py-4 rounded-full bg-forest-shadow/85 text-surface-white text-micro font-bold">
             <ShieldCheck weight="fill" size={14} className="text-lime-glow" />

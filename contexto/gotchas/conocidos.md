@@ -24,3 +24,7 @@
 ## 6. Estado del Botón en `StickyBoxDock.tsx`
 - **Problema:** En `src/components/ui/StickyBoxDock.tsx` (línea 70), cuando el usuario deselecciona una receta en el Paso 3 (`missingCount > 0`), el botón muestra `"Falta 1 receta"` pero aún dispara `onContinue` si se hace clic.
 - **Solución:** Si se interviene `StickyBoxDock.tsx`, añadir `disabled={missingCount > 0}` al `<button>` para cumplir estrictamente la Regla de Negocio #2 del PRD.
+
+## 7. Configuración de Vitest con Next.js y `jsx: "preserve"`
+- **Problema:** Al ejecutar Vitest sobre archivos `.tsx` de Next.js donde `tsconfig.json` define `"jsx": "preserve"`, el parser lanza `Error: Failed to parse source for import analysis because the content contains invalid JS syntax`.
+- **Solución:** Instalar `@vitejs/plugin-react` en `devDependencies` y configurar `plugins: [react()]` en `vitest.config.mts` con `import.meta.dirname` para alias `@/*`.

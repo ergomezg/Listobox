@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { ArrowRight, Star, Users } from "@phosphor-icons/react";
 import { formatCOP, ScreenId } from "@/types/listobox";
 import { useListoBox } from "@/context/ListoBoxContext";
@@ -66,11 +67,13 @@ export function WizardStep1Screen() {
 
       <div className="px-16 pt-16 pb-120">
         {/* Hero Image */}
-        <div className="h-180 w-full rounded-2xl overflow-hidden bg-warm-sand">
-          <img
+        <div className="relative h-180 w-full rounded-2xl overflow-hidden bg-warm-sand">
+          <Image
             src={HERO_IMAGES.wizardStep1}
             alt="Plato de salmón gourmet ListoBox"
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 448px) 100vw, 448px"
+            className="object-cover"
           />
         </div>
 
@@ -153,7 +156,7 @@ export function WizardStep1Screen() {
       {/* Floating Sticky Dock (docs/02 - Onboarding Wizard - Suscripción 1.png) */}
       <StickyDock
         variant="banner-cta"
-        topBannerText="Haz diseñado tu semana gourmet"
+        topBannerText="Has diseñado tu semana gourmet"
         topBannerAlign="left"
         ctaText="Continuar"
         ctaRightIcon={<ArrowRight weight="bold" size={16} />}

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   ArrowRight,
   ArrowsLeftRight,
@@ -26,6 +27,7 @@ interface RecipeCardProps {
   isBlockedByAllergen?: boolean;
   selectionNumber?: number;
   selectedSlot?: SelectedRecipeSlot;
+  priority?: boolean;
   onToggleSelect: (recipeId: string) => void;
   onOpenSwapSheet: (recipeId: string) => void;
   onOpenAllergenModal: (recipeId: string) => void;
@@ -39,6 +41,7 @@ export function RecipeCard({
   isBlockedByAllergen = false,
   selectionNumber,
   selectedSlot,
+  priority = false,
   onToggleSelect,
   onOpenSwapSheet,
   onOpenAllergenModal,
@@ -60,10 +63,13 @@ export function RecipeCard({
       <article className="shrink-0 w-260 bg-surface-white rounded-3xl p-12 flex flex-col justify-between border border-warm-sand/60">
         <div>
           <div className="relative h-160 w-full rounded-2xl overflow-hidden bg-warm-sand">
-            <img
+            <Image
               src={recipe.imageUrl}
               alt={recipe.title}
-              className="w-full h-full object-cover"
+              fill
+              sizes="260px"
+              priority={priority}
+              className="object-cover"
             />
             {recipe.topBadge.variant === "online-only" ? (
               <span className="absolute top-10 left-10 px-12 py-4 rounded-full bg-deep-forest text-surface-white text-micro font-extrabold uppercase tracking-wider">
@@ -133,10 +139,12 @@ export function RecipeCard({
 
           {/* Desaturated Image */}
           <div className="relative h-180 w-full rounded-2xl overflow-hidden bg-warm-sand">
-            <img
+            <Image
               src={recipe.imageUrl}
               alt={recipe.title}
-              className="w-full h-full object-cover opacity-75 grayscale-25"
+              fill
+              sizes="(max-width: 448px) 100vw, 448px"
+              className="object-cover opacity-75 grayscale-25"
             />
           </div>
 
@@ -181,10 +189,13 @@ export function RecipeCard({
 
         {/* Dish Photo */}
         <div className="relative h-180 w-full rounded-2xl overflow-hidden bg-warm-sand">
-          <img
+          <Image
             src={recipe.imageUrl}
             alt={recipe.title}
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 448px) 100vw, 448px"
+            priority={priority}
+            className="object-cover"
           />
           <span className="absolute bottom-10 right-10 inline-flex items-center gap-4 px-10 py-4 rounded-full bg-forest-shadow/85 text-surface-white text-caption font-bold">
             <Clock weight="regular" size={14} />
@@ -245,10 +256,12 @@ export function RecipeCard({
           onClick={() => onOpenAllergenModal(recipe.id)}
           className="relative h-180 w-full rounded-2xl overflow-hidden bg-warm-sand cursor-pointer"
         >
-          <img
+          <Image
             src={recipe.imageUrl}
             alt={recipe.title}
-            className="w-full h-full object-cover opacity-70"
+            fill
+            sizes="(max-width: 448px) 100vw, 448px"
+            className="object-cover opacity-70"
           />
           <span className="absolute top-10 left-10 inline-flex items-center gap-6 px-12 py-4 rounded-full bg-danger-light/95 text-danger-dark border border-danger-border text-micro font-bold">
             <Warning weight="bold" size={12} />
@@ -314,10 +327,13 @@ export function RecipeCard({
     >
       {/* Dish Image with Badges */}
       <div className="relative h-180 w-full rounded-2xl overflow-hidden bg-warm-sand">
-        <img
+        <Image
           src={recipe.imageUrl}
           alt={recipe.title}
-          className="w-full h-full object-cover"
+          fill
+          sizes="(max-width: 448px) 100vw, 448px"
+          priority={priority}
+          className="object-cover"
         />
         <span className="absolute top-10 left-10 inline-flex items-center gap-6 px-10 py-4 rounded-full bg-forest-shadow/85 text-surface-white text-micro font-bold">
           <Tractor weight="regular" size={14} className="text-lime-glow" />

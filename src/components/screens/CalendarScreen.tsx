@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import {
   ArrowRight,
   CalendarBlank,
@@ -157,10 +158,12 @@ export function CalendarScreen() {
 
       {/* Dish Photo */}
       <div className="mt-10 relative h-120 w-full rounded-2xl overflow-hidden bg-warm-sand">
-        <img
+        <Image
           src={item.imageUrl}
           alt={item.title}
-          className="w-full h-full object-cover"
+          fill
+          sizes="(max-width: 448px) 100vw, 448px"
+          className="object-cover"
         />
         {item.kcalBadge && (
           <span className="absolute top-8 right-8 px-10 py-4 rounded-full bg-surface-white/95 text-forest-shadow text-micro font-extrabold">

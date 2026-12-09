@@ -51,7 +51,7 @@ export function BoxProgressSummary({
       </div>
 
       {/* Row 3: Recipe Slot Pills */}
-      <div className="flex items-center gap-6 overflow-x-auto no-scrollbar mt-12">
+      <div className="flex flex-wrap items-center gap-6 mt-12">
         {selectedSlots.map((slot) => {
           const recipe = recipes.find((r) => r.id === slot.recipeId);
           if (!recipe) return null;
@@ -60,6 +60,7 @@ export function BoxProgressSummary({
               key={slot.recipeId}
               type="button"
               onClick={() => onRemoveSlot?.(slot.recipeId)}
+              aria-label={`Quitar ${recipe.title} de la caja`}
               className="shrink-0 inline-flex items-center gap-4 px-10 py-6 rounded-full bg-deep-forest text-surface-white text-caption font-bold min-h-11 min-w-11 cursor-pointer"
               title={`Quitar ${recipe.title}`}
             >
@@ -74,8 +75,8 @@ export function BoxProgressSummary({
         })}
 
         {missingCount > 0 && (
-          <span className="shrink-0 inline-flex items-center justify-center px-12 py-6 rounded-full bg-lime-glow text-forest-shadow text-caption font-extrabold min-h-11 min-w-11">
-            + {missingCount} Recet
+          <span className="shrink-0 inline-flex items-center justify-center px-12 py-6 rounded-full bg-lime-glow text-forest-shadow text-caption font-extrabold min-h-11 min-w-11 whitespace-nowrap">
+            + {missingCount} {missingCount === 1 ? "Receta" : "Recetas"}
           </span>
         )}
       </div>

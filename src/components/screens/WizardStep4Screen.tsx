@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import {
   ChatCenteredText,
   CheckCircle,
@@ -65,11 +66,13 @@ export function WizardStep4Screen() {
 
       {/* 1. Header & Hero Image */}
       <div className="px-16 pt-16 pb-20">
-        <div className="h-180 w-full rounded-2xl overflow-hidden bg-warm-sand">
-          <img
+        <div className="relative h-180 w-full rounded-2xl overflow-hidden bg-warm-sand">
+          <Image
             src={HERO_IMAGES.chefCooking}
             alt="Cocinando en casa con ListoBox"
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 448px) 100vw, 448px"
+            className="object-cover"
           />
         </div>
 
@@ -247,7 +250,7 @@ export function WizardStep4Screen() {
         </div>
 
         {/* Phone PIN Input Pill */}
-        <div className="bg-cream-canvas rounded-full p-4 pl-16 flex items-center justify-between gap-8">
+        <div className="bg-cream-canvas rounded-full p-4 pl-16 flex items-center justify-between gap-8 focus-within:ring-2 focus-within:ring-deep-forest focus-within:ring-offset-2">
           <div className="flex items-center gap-8 min-w-0 flex-1">
             <span className="text-body-sm font-extrabold text-deep-forest shrink-0">
               +57

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Camera,
@@ -46,6 +46,17 @@ export function HelpCenterSheet({ isOpen, onClose }: HelpCenterSheetProps) {
     });
   }, [activeCategory, searchQuery]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -87,7 +98,7 @@ export function HelpCenterSheet({ isOpen, onClose }: HelpCenterSheetProps) {
 
         {/* Search Input */}
         <div className="px-16">
-          <div className="bg-surface-white border border-warm-sand rounded-full px-16 py-6 flex items-center gap-10 min-h-11">
+          <div className="bg-surface-white border border-warm-sand rounded-full px-16 py-6 flex items-center gap-10 min-h-11 focus-within:ring-2 focus-within:ring-deep-forest focus-within:ring-offset-2">
             <MagnifyingGlass
               weight="regular"
               size={18}

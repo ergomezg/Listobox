@@ -23,9 +23,9 @@ import {
   RECIPES_CATALOG,
 } from "@/mocks/listoboxData";
 
-const STORAGE_KEY = "listobox_mvp_state_v2";
+export const STORAGE_KEY = "listobox_mvp_state_v2";
 
-type Action =
+export type ListoBoxAction =
   | { type: "NAVIGATE_SCREEN"; payload: ScreenId }
   | { type: "SET_BOTTOM_TAB"; payload: BottomNavTab }
   | { type: "SET_PEOPLE_COUNT"; payload: 1 | 2 | 4 | 6 }
@@ -69,7 +69,35 @@ type Action =
   | { type: "SIMULATE_PULL_REFRESH" }
   | { type: "HYDRATE_STATE"; payload: ListoBoxState };
 
-function listoboxReducer(
+type Action = ListoBoxAction;
+
+export function calculateListoBoxPricing(state: ListoBoxState) {
+  const totalPortions = state.peopleCount * state.mealsPerWeek;
+  const baseSubtotalCOP = totalPortions * state.basePricePerPortionCOP;
+  const swapsExtraCOP = state.selectedSlots.reduce(
+    (acc, slot) => acc + slot.extraCostCOP,
+    0
+  );
+  const subtotalCOP = baseSubtotalCOP + swapsExtraCOP;
+  const discountCOP = state.appliedCoupon
+    ? Math.round((baseSubtotalCOP * state.appliedCoupon.discountPercent) / 100)
+    : 0;
+  const discountedTotalCOP = subtotalCOP - discountCOP;
+  const pricePerPortionDiscountedCOP =
+    totalPortions > 0 ? Math.round(discountedTotalCOP / totalPortions) : 14025;
+
+  return {
+    totalPortions,
+    baseSubtotalCOP,
+    swapsExtraCOP,
+    subtotalCOP,
+    discountCOP,
+    discountedTotalCOP,
+    pricePerPortionDiscountedCOP,
+  };
+}
+
+export function listoboxReducer(
   state: ListoBoxState,
   action: Action
 ): ListoBoxState {
@@ -518,23 +546,15 @@ export function ListoBoxProvider({ children }: { children: React.ReactNode }) {
     }
   }, [state]);
 
-  const totalPortions = state.peopleCount * state.mealsPerWeek;
-  const baseSubtotalCOP = totalPortions * state.basePricePerPortionCOP;
-  const swapsExtraCOP = state.selectedSlots.reduce(
-    (acc, slot) => acc + slot.extraCostCOP,
-    0
-  );
-  const subtotalCOP = baseSubtotalCOP + swapsExtraCOP;
-  const discountCOP = state.appliedCoupon
-    ? Math.round((baseSubtotalCOP * state.appliedCoupon.discountPercent) / 100)
-    : 0;
-  const discountedTotalCOP = subtotalCOP - discountCOP;
-  const pricePerPortionDiscountedCOP =
-    totalPortions > 0 ? Math.round(discountedTotalCOP / totalPortions) : 14025;
-
-  const isRecipeBlockedByAllergen = (recipe: Recipe): boolean => {
-    return recipe.allergens.some((a) => state.vetoedAllergens.includes(a));
-  };
+  const {
+    totalPortions,
+    baseSubtotalCOP,
+    swapsExtraCOP,
+    subtotalCOP,
+    discountCOP,
+    discountedTotalCOP,
+    pricePerPortionDiscountedCOP,
+  } = calculateListoBoxPricing(state);
 
   const value = useMemo<ListoBoxContextValue>(
     () => ({
@@ -547,7 +567,8 @@ export function ListoBoxProvider({ children }: { children: React.ReactNode }) {
       discountCOP,
       discountedTotalCOP,
       pricePerPortionDiscountedCOP,
-      isRecipeBlockedByAllergen,
+      isRecipeBlockedByAllergen: (recipe: Recipe): boolean =>
+        recipe.allergens.some((a) => state.vetoedAllergens.includes(a)),
       navigateScreen: (screen) =>
         dispatch({ type: "NAVIGATE_SCREEN", payload: screen }),
       setBottomTab: (tab) =>
