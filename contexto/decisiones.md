@@ -25,5 +25,20 @@
    - Las pestañas `Inicio`, `Mi Caja`, `Calendario` y `Perfil` navegan a sus vistas dedicadas (`home-guest`/`home-active`, `my-box`, `calendar`, `profile`) reseteando el scroll de `<main>` a `0`, sin reiniciar el estado de `selectedSlots` ni romper el Onboarding Wizard.
 9. **D-09 (Centro de Ayuda Unificado en `HelpCenterSheet`):**
    - Tanto el botón `?` de `TopNav` como los accesos de soporte en `ProfileScreen` y `CalendarScreen` abren `HelpCenterSheet.tsx` reutilizando `FaqAccordion.tsx`.
-8. **D-08 (Unificación de Barras Flotantes en `StickyDock`):**
+10. **D-10 (Unificación de Barras Flotantes en `StickyDock`):**
    - Se unificó el dock flotante en `StickyDock` (`StickyBoxDock.tsx`) para los Pasos 1, 2, 3, 4 del Wizard y Checkout con banners de estado contextuales, badges dinámicos de precio y prevención de solapamiento mediante `pb-120` en `<main>`.
+11. **D-11 (Blindaje Automatizado con Vitest y Extracción de `calculateListoBoxPricing`):**
+   - Se incorporó `vitest` + `@vitejs/plugin-react` en `devDependencies` para pruebas unitarias sin impacto en el bundle de producción (ADR 002).
+   - Se desacopló la función pura `calculateListoBoxPricing(state)` en `ListoBoxContext.tsx` y se blindaron con 17 tests la cuota de caja, recálculos COP, swaps, cupones y bloqueo vital de alérgenos.
+12. **D-12 (Migración Integral a `next/image` y Optimización LCP con `priority`):**
+   - Se reemplazaron las 18 etiquetas `<img>` nativas por `<Image>` de `next/image` con compresión dinámica a WebP/AVIF y contenedores `relative` (ADR 003).
+   - Se habilitó `priority` en el Hero de `HomeGuestScreen` y en el logotipo de `TopNav`, y se añadió la prop `priority?: boolean` en `RecipeCard.tsx` para optimizar el LCP en móviles.
+13. **D-13 (Accesibilidad Integral WCAG AA, Teclado `Escape` y Foco Visible):**
+   - Se incorporó soporte de teclado `Escape` con limpieza de listeners en los 4 modales/sheets y semántica `alertdialog` en alertas de seguridad vital (ADR 004).
+   - Se implementaron anillos de foco accesible `focus-within:ring-2` en formularios de checkout/onboarding y vinculación `aria-controls` en acordeones de soporte.
+14. **D-14 (Instalabilidad PWA Nativa sin Plugins de Terceros):**
+   - Se reemplazó `public/manifest.json` por `src/app/manifest.ts` (`/manifest.webmanifest`) con iconos PNG oficiales (`192`, `512`, `maskable`, `apple-touch-icon` `180`) y metadatos `appleWebApp` en `layout.tsx`, removiendo `maximumScale: 1` (ADR 005).
+   - Se implementó `public/sw.js` (`listobox-pwa-v1`), `PwaRegister.tsx` (registro solo en producción) y headers anti-caché en `next.config.ts`.
+15. **D-15 (ESLint 9 Flat Config Estricto y Pipeline Unificado `npm run check`):**
+   - Se reemplazó `next lint` deprecado por `eslint.config.mjs` (`next/core-web-vitals` + `next/typescript` + bloqueo en error de `any`, `@ts-ignore`, `<img>` e iconos fuera de Phosphor) con `--max-warnings=0` (ADR 006).
+   - Se formalizaron los scripts `"typecheck"` y `"check": "npm run typecheck && npm run lint && npm test"` en `package.json`.

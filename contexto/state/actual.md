@@ -1,39 +1,25 @@
 # Estado Actual del Proyecto — ListoBox PWA
 
-**Última actualización:** 2026-10-21  
+**Última actualización:** 2026-12-09  
 **Versión:** MVP 2.0.0 (Release 1 / V0)
 
 ## 1. Hecho (Implementado y Funcional)
-- **Infraestructura y Design System (`src/app/`):**
-  - Configuración Next.js 15 App Router + React 19 + TypeScript estricto + Tailwind CSS v4 (`globals.css` con `@theme` completo y `fonts.ts` con `Plus Jakarta Sans`).
-  - Contenedor móvil PWA (`MobileShell.tsx`), `TopNav.tsx`, `BottomNav.tsx` y `PullToRefreshContainer.tsx`.
-- **Componente Único y Modular `StickyDock` (`src/components/ui/StickyBoxDock.tsx`):**
-  - Unificación del dock flotante para las 5 pantallas según capturas Figma (`02`, `03`, `04`, `06`, `07`):
-    - `WizardStep1Screen`: banner *"Haz diseñado tu semana gourmet"* + CTA full *"Continuar →"*.
-    - `WizardStep2Screen`: banner *"Haz configurado tus ingredientes favoritos / vetos médicos y alérgenos"* + CTA full *"Continuar →"*.
-    - `WizardStep3Screen`: banner split con cuota de caja, puntos dinámicos, subtotal COP y CTA condicional (*"Falta 1 receta →"* deshabilitado / *"Confirmar y continuar →"* activo).
-    - `WizardStep4Screen`: banner *"Sin cláusulas de permanencia..."* + CTA split con `ShoppingBag`, *"IR AL CHECKOUT"* y badge dinámico de precio con cupón (`+formatCOP(discountedTotalCOP) COP →`).
-    - `CheckoutScreen`: CTA split con `ShoppingBag`, *"Comenzar suscripción"*, badge dinámico de precio (`+formatCOP(discountedTotalCOP) COP →`) y disclaimer legal inferior centrado.
-  - Cero desbordamiento (`truncate`, `min-w-0`), touch target accesible $\ge 44\times 44\text{ px}$ (`min-h-11 min-w-11`), y scroll padding `pb-120` en `<main>` para evitar solapamientos.
-- **Estado y Datos (`src/context/`, `src/mocks/`, `src/types/`):**
-  - `ListoBoxContext.tsx` con `useReducer`, cálculo en tiempo real de porciones/precios/descuentos en COP y persistencia en `localStorage` (`listobox_mvp_state_v2`).
-  - Catálogo completo en `listoboxData.ts` (recetas, alérgenos, swaps de proteína con macros y sobrecostos, guarniciones y FAQs).
-- **Flujo Completo de 11 Pantallas (`src/components/screens/`):**
-  1. `HomeGuestScreen.tsx`, `WizardStep1Screen.tsx`, `WizardStep2Screen.tsx`, `WizardStep3Screen.tsx`, `WizardStep4Screen.tsx`, `CheckoutScreen.tsx`, `CheckoutSuccessScreen.tsx` y `HomeActiveScreen.tsx`.
-  2. **3 Pantallas Raíz de `BottomNav` (`docs/figma-refs/`):**
-     - `MyBoxScreen.tsx` (`"my-box"`, conectada a `"Mi Caja"`): refleja estrictamente `state.selectedSlots`, reutiliza `RecipeCard` (`mode="catalog-feed"`) y `QualityPromiseSection.tsx`.
-     - `CalendarScreen.tsx` (`"calendar"`, conectada a `"Calendario"`): agenda semanal, tarjeta `Logística en Frío`, timeline `Planificador de Frescura`, banda `Próxima Caja Semanal` y soporte concierge.
-     - `ProfileScreen.tsx` (`"profile"`, conectada a `"Perfil"`): cabecera de usuario, `Huella de Impacto Sostenible`, `Plan Dúo Vital`, `Perfil Dietético & Alérgenos`, `Dirección Principal` y `Método de Pago`.
-- **Modales y Bottom Sheets Críticos (`src/components/ui/`):**
-  - `AllergenBlockModal.tsx` (Bloqueo síncrono de seguridad vital con reemplazo en 1 tap por alternativa segura).
-  - `IngredientSwapSheet.tsx` (Bottom sheet de cambio de proteína/guarnición e impacto nutricional en vivo).
-  - `SkipWeekModal.tsx` (Modal de confirmación de pausa semanal con resumen `$0 COP` y próxima entrega).
-  - `HelpCenterSheet.tsx` (Bottom sheet de Centro de Ayuda con buscador, filtro por categorías, 6 FAQs oficiales con iconos de Phosphor y bloque de soporte directo por WhatsApp / reporte de incidente).
+- **Pipeline de Calidad Estática y ESLint 9 Estricto (T-05 - 100% Completado):**
+  - Migración desde `next lint` deprecado hacia `eslint.config.mjs` (`eslint@^9`, `eslint-config-next@^15.5.0`, `@eslint/eslintrc`) con `--max-warnings=0` y bloqueo automático de `any`, `@ts-ignore`, `<img>` e iconos ajenos a `@phosphor-icons/react`.
+  - Remediación de 3 warnings reales (`CheckoutScreen.tsx`, `StickyBoxDock.tsx`, `useMemo` en `ListoBoxContext.tsx`) y formalización de `npm run typecheck` y `npm run check` en `package.json`.
+- **Instalabilidad PWA y Soporte Offline Básico (T-04 - 100% Completado):**
+  - Iconos PNG oficiales en `public/icons/` (`192`, `512`, `maskable`, `apple-touch-icon` `180`), `src/app/manifest.ts` (`/manifest.webmanifest`), metadatos iOS en `layout.tsx` sin `maximumScale: 1`, `public/sw.js` (`listobox-pwa-v1`), `PwaRegister.tsx` y headers anti-caché en `next.config.ts`.
+- **Calidad, Rendimiento y Accesibilidad P0 (T-01, T-02, T-03 - 100% Completados):**
+  - **T-01 (Tests):** Vitest + `@vitejs/plugin-react`, `calculateListoBoxPricing` desacoplado y 22/22 pruebas totales en verde (4 suites: cuota, alérgenos, finanzas COP, PWA).
+  - **T-02 (LCP & Imágenes):** 100% de las 18 etiquetas `<img>` migradas a `next/image` (WebP/AVIF, `priority` en Hero y `TopNav`).
+  - **T-03 (WCAG AA):** Tecla `Escape` con limpieza en los 4 modales/sheets, `role="alertdialog"`, `focus-within:ring-2` en formularios, `aria-controls` en FAQs y 100% de controles con `min-h-11 min-w-11`.
+- **Núcleo MVP v2.0.0 (`src/`):**
+  - Infraestructura Next.js 15 + React 19 + TypeScript estricto + Tailwind v4 (`globals.css` `@theme`, `fonts.ts` `Plus Jakarta Sans`), `MobileShell`, `TopNav`, `BottomNav`, `PullToRefreshContainer` y `StickyBoxDock` unificado (`pb-120`).
+  - Estado global `ListoBoxContext.tsx` (`useReducer` + `localStorage` `listobox_mvp_state_v2`), catálogo en `listoboxData.ts`, 11 pantallas conectadas y 4 modales/sheets.
 
-## 2. Pendiente / Oportunidades de Mejora Detectadas
-- [x] **Validación estricta de cuota y contención en `StickyBoxDock.tsx`:** Resuelto (`disabled={isIncomplete}`, `disabled:opacity-50 disabled:cursor-not-allowed`, puntos inactivos `bg-sage-mist/30`, texto `"Confirmar y continuar"` y contención flexbox sin desbordamiento).
-- [ ] **Optimización de imágenes externas:** Las fotos de recetas en `src/mocks/listoboxData.ts` usan `<img>` apuntando a Unsplash; si se requiere optimización LCP adicional, evaluar `next/image` con `remotePatterns` o assets WebP locales.
-- [ ] **Limpieza de artefacto de compilación:** `tsconfig.tsbuildinfo` (~636 KB) está en la raíz; conviene mantenerlo ignorado en control de versiones.
+## 2. Pendiente / Oportunidades de Mejora Detectadas (Fase LATER / P2)
+- [ ] **[T-06] Integración con Pasarela de Pagos (Later / P2):** Conexión real Wompi / PSE API.
+- [ ] **[T-07] Backend y Sincronización en la Nube (Later / P2):** Autenticación y persistencia remota.
 
 ## 3. Blockers Actuales
-- Ninguno. El proyecto compila y todas las pantallas del flujo están conectadas.
+- Ninguno. `npm run check` pasa con 0 errores y 0 warnings (`tsc` 0, `eslint` 0, 22/22 tests) y `next build` genera 5/5 rutas estáticas (`First Load JS /`: 200 kB).
