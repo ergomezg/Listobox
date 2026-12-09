@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { PauseCircle } from "@phosphor-icons/react";
 import { PillButton } from "@/components/ui/PillButton";
 
@@ -15,13 +15,25 @@ export function SkipWeekModal({
   onConfirm,
   onCancel,
 }: SkipWeekModalProps) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onCancel();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onCancel]);
+
   if (!isOpen) return null;
 
   return (
     <div
-      role="dialog"
+      role="alertdialog"
       aria-modal="true"
       aria-labelledby="skip-week-modal-title"
+      aria-describedby="skip-week-modal-desc"
       className="fixed inset-0 z-50 flex items-center justify-center p-16 bg-forest-shadow/60"
     >
       <div className="w-full max-w-sm rounded-3xl bg-cream-canvas p-24 shadow-xl border border-warm-sand text-center">
@@ -36,7 +48,7 @@ export function SkipWeekModal({
           ¿Pausar tu entrega del 31 oct – 7 nov?
         </h2>
 
-        <p className="mt-8 text-body-sm text-slate-gray">
+        <p id="skip-week-modal-desc" className="mt-8 text-body-sm text-slate-gray">
           No recibirás caja ni se realizará ningún cobro durante esta semana.
         </p>
 

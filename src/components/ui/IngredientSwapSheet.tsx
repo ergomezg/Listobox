@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import {
   Check,
   Checks,
@@ -60,6 +61,17 @@ export function IngredientSwapSheet({
     );
     setSelectedSideId(initialSideSwapId ?? "yuca-actual");
   }, [recipe, initialProteinId, initialSideSwapId]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -121,10 +133,12 @@ export function IngredientSwapSheet({
 
         {/* Hero Photo with Bottom Badges */}
         <div className="relative mt-12 h-200 w-full rounded-2xl overflow-hidden bg-warm-sand">
-          <img
+          <Image
             src={recipe.imageUrl}
             alt={recipe.title}
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 448px) 100vw, 448px"
+            className="object-cover"
           />
           <div className="absolute bottom-10 left-10 right-10 flex items-center gap-8 flex-wrap">
             <span className="inline-flex items-center gap-4 px-10 py-4 rounded-full bg-forest-shadow/85 text-surface-white text-caption font-bold">
@@ -178,11 +192,15 @@ export function IngredientSwapSheet({
                   }`}
                 >
                   <div className="flex items-center gap-12 min-w-0">
-                    <img
-                      src={option.imageUrl}
-                      alt={option.name}
-                      className="w-48 h-48 rounded-full object-cover shrink-0 bg-warm-sand"
-                    />
+                    <div className="relative w-48 h-48 rounded-full overflow-hidden shrink-0 bg-warm-sand">
+                      <Image
+                        src={option.imageUrl}
+                        alt={option.name}
+                        fill
+                        sizes="48px"
+                        className="object-cover"
+                      />
+                    </div>
                     <div className="min-w-0">
                       <p className="text-body-sm font-bold text-forest-shadow">
                         {option.name}

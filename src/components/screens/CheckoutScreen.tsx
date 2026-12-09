@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
-  ArrowRight,
   Bank,
   Buildings,
   CalendarCheck,
@@ -52,11 +52,13 @@ export function CheckoutScreen() {
     <div>
       <div className="px-16 pt-16 pb-120">
       {/* 1. Top Hero Image */}
-      <div className="h-160 w-full rounded-2xl overflow-hidden bg-warm-sand">
-        <img
+      <div className="relative h-160 w-full rounded-2xl overflow-hidden bg-warm-sand">
+        <Image
           src={HERO_IMAGES.spicesBoard}
           alt="Ingredientes listos para tu primera caja ListoBox"
-          className="w-full h-full object-cover"
+          fill
+          sizes="(max-width: 448px) 100vw, 448px"
+          className="object-cover"
         />
       </div>
 
@@ -68,10 +70,12 @@ export function CheckoutScreen() {
       {/* 2. Visual Box Summary Card */}
       <div className="mt-16 bg-surface-card rounded-2xl p-16">
         <div className="relative h-160 w-full rounded-xl overflow-hidden bg-warm-sand">
-          <img
+          <Image
             src={HERO_IMAGES.boxOpenKitchen}
             alt="Caja Semanal ListoBox en cocina"
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 448px) 100vw, 448px"
+            className="object-cover"
           />
           <span className="absolute bottom-10 left-10 inline-flex items-center gap-6 px-12 py-4 rounded-full bg-deep-forest text-surface-white text-caption font-bold">
             <CheckCircle
@@ -133,7 +137,7 @@ export function CheckoutScreen() {
             >
               Dirección principal
             </label>
-            <div className="flex items-center gap-10 px-14 rounded-lg border border-deep-forest bg-cream-canvas min-h-11">
+            <div className="flex items-center gap-10 px-14 rounded-lg border border-deep-forest bg-cream-canvas min-h-11 focus-within:ring-2 focus-within:ring-deep-forest focus-within:ring-offset-2">
               <MapPin
                 weight="regular"
                 size={18}
@@ -158,7 +162,7 @@ export function CheckoutScreen() {
             >
               Apto / Torre / Indicaciones
             </label>
-            <div className="flex items-center gap-10 px-14 rounded-lg border border-deep-forest bg-cream-canvas min-h-11">
+            <div className="flex items-center gap-10 px-14 rounded-lg border border-deep-forest bg-cream-canvas min-h-11 focus-within:ring-2 focus-within:ring-deep-forest focus-within:ring-offset-2">
               <Buildings
                 weight="regular"
                 size={18}
@@ -262,7 +266,7 @@ export function CheckoutScreen() {
               </div>
 
               {/* Card Number Input */}
-              <div className="flex items-center justify-between gap-8 px-14 rounded-lg border border-deep-forest bg-cream-canvas min-h-11">
+              <div className="flex items-center justify-between gap-8 px-14 rounded-lg border border-deep-forest bg-cream-canvas min-h-11 focus-within:ring-2 focus-within:ring-deep-forest focus-within:ring-offset-2">
                 <input
                   type="text"
                   aria-label="Número de tarjeta"
@@ -281,7 +285,7 @@ export function CheckoutScreen() {
 
               {/* Expiry & CVC */}
               <div className="mt-10 grid grid-cols-2 gap-10">
-                <div className="flex items-center gap-6 px-12 rounded-lg border border-deep-forest bg-cream-canvas min-h-11">
+                <div className="flex items-center gap-6 px-12 rounded-lg border border-deep-forest bg-cream-canvas min-h-11 focus-within:ring-2 focus-within:ring-deep-forest focus-within:ring-offset-2">
                   <span className="text-body-sm text-slate-gray">Vence:</span>
                   <input
                     type="text"
@@ -294,7 +298,7 @@ export function CheckoutScreen() {
                   />
                 </div>
 
-                <div className="flex items-center gap-6 px-12 rounded-lg border border-deep-forest bg-cream-canvas min-h-11">
+                <div className="flex items-center gap-6 px-12 rounded-lg border border-deep-forest bg-cream-canvas min-h-11 focus-within:ring-2 focus-within:ring-deep-forest focus-within:ring-offset-2">
                   <span className="text-body-sm text-slate-gray">CVC:</span>
                   <input
                     type="text"
@@ -316,7 +320,7 @@ export function CheckoutScreen() {
                 <Bank weight="regular" size={18} />
                 <span>Débito Bancario PSE (Colombia)</span>
               </div>
-              <div className="flex items-center justify-between gap-8 px-14 rounded-lg border border-deep-forest bg-cream-canvas min-h-11">
+              <div className="flex items-center justify-between gap-8 px-14 rounded-lg border border-deep-forest bg-cream-canvas min-h-11 focus-within:ring-2 focus-within:ring-deep-forest focus-within:ring-offset-2">
                 <input
                   type="text"
                   aria-label="Entidad bancaria PSE"
@@ -348,7 +352,7 @@ export function CheckoutScreen() {
                   (+57)
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-8 px-14 rounded-lg border border-deep-forest bg-cream-canvas min-h-11">
+              <div className="flex items-center justify-between gap-8 px-14 rounded-lg border border-deep-forest bg-cream-canvas min-h-11 focus-within:ring-2 focus-within:ring-deep-forest focus-within:ring-offset-2">
                 <input
                   type="tel"
                   aria-label="Celular vinculado a la billetera"

@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
+import Image from "next/image";
 import {
   ArrowRight,
   CheckCircle,
@@ -32,13 +33,25 @@ export function AllergenBlockModal({
   onDismiss,
   onEditRestrictions,
 }: AllergenBlockModalProps) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onDismiss();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onDismiss]);
+
   if (!isOpen) return null;
 
   return (
     <div
-      role="dialog"
+      role="alertdialog"
       aria-modal="true"
       aria-labelledby="allergen-modal-title"
+      aria-describedby="allergen-modal-desc"
       className="fixed inset-0 z-50 flex items-center justify-center p-16 bg-forest-shadow/75 backdrop-blur-xs"
     >
       <div className="w-full max-w-md bg-cream-canvas rounded-3xl p-20 shadow-xl border border-warm-sand">
@@ -72,7 +85,7 @@ export function AllergenBlockModal({
         >
           Ingrediente no seguro para tu salud
         </h2>
-        <p className="mt-8 text-body-sm text-slate-gray">
+        <p id="allergen-modal-desc" className="mt-8 text-body-sm text-slate-gray">
           Bloqueado por tu seguridad: contiene mariscos registrados en tus
           alergias.
         </p>
@@ -80,10 +93,12 @@ export function AllergenBlockModal({
         {/* Blocked Dish Card */}
         <div className="mt-16 p-12 rounded-2xl bg-danger-light/30 border border-danger-border flex items-center gap-12">
           <div className="relative w-56 h-56 rounded-full overflow-hidden shrink-0 bg-warm-sand">
-            <img
+            <Image
               src={blockedRecipe.imageUrl}
               alt={blockedRecipe.title}
-              className="w-full h-full object-cover opacity-55 grayscale"
+              fill
+              sizes="56px"
+              className="object-cover opacity-55 grayscale"
             />
             <div className="absolute inset-0 flex items-center justify-center bg-danger-dark/25 text-danger-red">
               <Prohibit weight="bold" size={24} />
