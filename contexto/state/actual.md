@@ -1,25 +1,25 @@
 # Estado Actual del Proyecto — ListoBox PWA
 
-**Última actualización:** 2026-12-09  
-**Versión:** MVP 2.0.0 (Release 1 / V0)
+**Última actualización:** 2026-12-10  
+**Versión:** MVP 2.0.0 → Fase LATER (P2) en progreso (`feat/p2-backend-supabase-auth`)
 
 ## 1. Hecho (Implementado y Funcional)
-- **Pipeline de Calidad Estática y ESLint 9 Estricto (T-05 - 100% Completado):**
-  - Migración desde `next lint` deprecado hacia `eslint.config.mjs` (`eslint@^9`, `eslint-config-next@^15.5.0`, `@eslint/eslintrc`) con `--max-warnings=0` y bloqueo automático de `any`, `@ts-ignore`, `<img>` e iconos ajenos a `@phosphor-icons/react`.
-  - Remediación de 3 warnings reales (`CheckoutScreen.tsx`, `StickyBoxDock.tsx`, `useMemo` en `ListoBoxContext.tsx`) y formalización de `npm run typecheck` y `npm run check` en `package.json`.
-- **Instalabilidad PWA y Soporte Offline Básico (T-04 - 100% Completado):**
-  - Iconos PNG oficiales en `public/icons/` (`192`, `512`, `maskable`, `apple-touch-icon` `180`), `src/app/manifest.ts` (`/manifest.webmanifest`), metadatos iOS en `layout.tsx` sin `maximumScale: 1`, `public/sw.js` (`listobox-pwa-v1`), `PwaRegister.tsx` y headers anti-caché en `next.config.ts`.
-- **Calidad, Rendimiento y Accesibilidad P0 (T-01, T-02, T-03 - 100% Completados):**
-  - **T-01 (Tests):** Vitest + `@vitejs/plugin-react`, `calculateListoBoxPricing` desacoplado y 22/22 pruebas totales en verde (4 suites: cuota, alérgenos, finanzas COP, PWA).
-  - **T-02 (LCP & Imágenes):** 100% de las 18 etiquetas `<img>` migradas a `next/image` (WebP/AVIF, `priority` en Hero y `TopNav`).
-  - **T-03 (WCAG AA):** Tecla `Escape` con limpieza en los 4 modales/sheets, `role="alertdialog"`, `focus-within:ring-2` en formularios, `aria-controls` en FAQs y 100% de controles con `min-h-11 min-w-11`.
+- **Fase P2-A · T-07 Fundación Backend Supabase, Auth y Sync Híbrido (100% Completado en `feat/p2-backend-supabase-auth`):**
+  - **T-07.1:** ADR-007 aprobado, Regla #20 actualizada, `.env.example`, migración SQL `supabase/migrations/202612100001_initial_listobox_schema.sql` (7 tablas + RLS con `(select auth.uid())`), `supabase/seed.sql` y 5 tests (`supabase-schema.test.ts`).
+  - **T-07.2:** `@supabase/supabase-js`, `@supabase/ssr` y `zod`; `src/lib/supabase/{config,client,server}.ts`, `src/lib/domain/{pricing,validation}.ts`, `/auth/callback`, `POST /api/guest/claim` y 5 tests (`guest-claim-api.test.ts`).
+  - **T-07.3:** Route Handlers `GET/PUT /api/box`, `GET/PATCH /api/profile` (purga síncrona en servidor de recetas con alérgenos vetados), `POST /api/subscription/skip` (`$0 COP`) y 5 tests (`domain-apis.test.ts`).
+  - **T-07.4:** Adaptador `src/lib/sync/cloudSync.ts` (lazy import de Supabase, PCI Scope Zero), sincronización híbrida en `ListoBoxContext.tsx`, exclusión `/api/*` y `/auth/*` en `public/sw.js` (`listobox-pwa-v2`) y 3 tests (`cloud-sync.test.ts`).
+- **Fases NOW (P0) y NEXT (P1) — Fusionadas en `origin/main` (`e689afb`, PR #1):**
+  - **T-01 (Tests):** Vitest + `calculateListoBoxPricing` desacoplado (40/40 tests en verde en 8 suites).
+  - **T-02 (LCP & Imágenes):** 100% de las 18 etiquetas `<img>` migradas a `next/image` + pulido visual de QA móvil (`390×844`).
+  - **T-03 (WCAG AA):** Tecla `Escape` con limpieza en los 4 modales/sheets, `role="alertdialog"`, `focus-within:ring-2`, `aria-controls` y 100% de touch targets `>= 44x44px`.
+  - **T-04 (PWA):** 4 iconos PNG en `public/icons/`, `src/app/manifest.ts`, `public/sw.js` (`listobox-pwa-v1`), `PwaRegister.tsx` y headers anti-caché en `next.config.ts`.
+  - **T-05 (Linter & Pipeline):** `eslint.config.mjs` (ESLint 9 Flat Config, `--max-warnings=0`) y `npm run check`.
 - **Núcleo MVP v2.0.0 (`src/`):**
-  - Infraestructura Next.js 15 + React 19 + TypeScript estricto + Tailwind v4 (`globals.css` `@theme`, `fonts.ts` `Plus Jakarta Sans`), `MobileShell`, `TopNav`, `BottomNav`, `PullToRefreshContainer` y `StickyBoxDock` unificado (`pb-120`).
-  - Estado global `ListoBoxContext.tsx` (`useReducer` + `localStorage` `listobox_mvp_state_v2`), catálogo en `listoboxData.ts`, 11 pantallas conectadas y 4 modales/sheets.
+  - Next.js 15 + React 19 + TypeScript estricto + Tailwind v4 (`globals.css`), `ListoBoxContext.tsx` (`localStorage` `listobox_mvp_state_v2`), 11 pantallas conectadas y 4 modales/sheets.
 
-## 2. Pendiente / Oportunidades de Mejora Detectadas (Fase LATER / P2)
-- [ ] **[T-06] Integración con Pasarela de Pagos (Later / P2):** Conexión real Wompi / PSE API.
-- [ ] **[T-07] Backend y Sincronización en la Nube (Later / P2):** Autenticación y persistencia remota.
+## 2. Pendiente (Fase LATER / P2)
+- [ ] **[T-06] Integración Pasarela Wompi (Fase P2-B):** Adaptador servidor Wompi (firma SHA-256 + simulador Sandbox local), webhook idempotente `/api/webhooks/wompi`, conexión de `CheckoutScreen` y remoción de CVC/tarjeta de `localStorage`.
 
 ## 3. Blockers Actuales
-- Ninguno. `npm run check` pasa con 0 errores y 0 warnings (`tsc` 0, `eslint` 0, 22/22 tests) y `next build` genera 5/5 rutas estáticas (`First Load JS /`: 200 kB).
+- Ninguno. `npm run check` pasa con 0 errores y 0 warnings (`tsc` 0, `eslint` 0, 40/40 tests) y `next build` genera 10 rutas (`First Load JS /`: 201 kB).
