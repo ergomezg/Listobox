@@ -22,6 +22,16 @@ import {
   INITIAL_LISTOBOX_STATE,
   RECIPES_CATALOG,
 } from "@/mocks/listoboxData";
+import { calculateListoBoxPricing } from "@/lib/domain/pricing";
+import {
+  startGoogleOAuthIfConfigured,
+  syncBoxToCloud,
+  syncGuestClaimToCloud,
+  syncProfileToCloud,
+  syncSkipWeekToCloud,
+} from "@/lib/sync/cloudSync";
+
+export { calculateListoBoxPricing };
 
 export const STORAGE_KEY = "listobox_mvp_state_v2";
 
@@ -70,32 +80,6 @@ export type ListoBoxAction =
   | { type: "HYDRATE_STATE"; payload: ListoBoxState };
 
 type Action = ListoBoxAction;
-
-export function calculateListoBoxPricing(state: ListoBoxState) {
-  const totalPortions = state.peopleCount * state.mealsPerWeek;
-  const baseSubtotalCOP = totalPortions * state.basePricePerPortionCOP;
-  const swapsExtraCOP = state.selectedSlots.reduce(
-    (acc, slot) => acc + slot.extraCostCOP,
-    0
-  );
-  const subtotalCOP = baseSubtotalCOP + swapsExtraCOP;
-  const discountCOP = state.appliedCoupon
-    ? Math.round((baseSubtotalCOP * state.appliedCoupon.discountPercent) / 100)
-    : 0;
-  const discountedTotalCOP = subtotalCOP - discountCOP;
-  const pricePerPortionDiscountedCOP =
-    totalPortions > 0 ? Math.round(discountedTotalCOP / totalPortions) : 14025;
-
-  return {
-    totalPortions,
-    baseSubtotalCOP,
-    swapsExtraCOP,
-    subtotalCOP,
-    discountCOP,
-    discountedTotalCOP,
-    pricePerPortionDiscountedCOP,
-  };
-}
 
 export function listoboxReducer(
   state: ListoBoxState,
@@ -577,17 +561,33 @@ export function ListoBoxProvider({ children }: { children: React.ReactNode }) {
         dispatch({ type: "SET_PEOPLE_COUNT", payload: count }),
       setMealsPerWeek: (meals) =>
         dispatch({ type: "SET_MEALS_PER_WEEK", payload: meals }),
-      toggleAllergen: (id) =>
-        dispatch({ type: "TOGGLE_ALLERGEN", payload: id }),
-      clearAllergens: () => dispatch({ type: "CLEAR_ALLERGENS" }),
+      toggleAllergen: (id) => {
+        const nextState = listoboxReducer(state, {
+          type: "TOGGLE_ALLERGEN",
+          payload: id,
+        });
+        dispatch({ type: "TOGGLE_ALLERGEN", payload: id });
+        void syncProfileToCloud(nextState);
+      },
+      clearAllergens: () => {
+        const nextState = listoboxReducer(state, { type: "CLEAR_ALLERGENS" });
+        dispatch({ type: "CLEAR_ALLERGENS" });
+        void syncProfileToCloud(nextState);
+      },
       toggleProteinAffinity: (id) =>
         dispatch({ type: "TOGGLE_PROTEIN_AFFINITY", payload: id }),
       setCookingTime: (pref) =>
         dispatch({ type: "SET_COOKING_TIME", payload: pref }),
       setDietaryFilter: (category) =>
         dispatch({ type: "SET_DIETARY_FILTER", payload: category }),
-      toggleRecipeInBox: (recipeId) =>
-        dispatch({ type: "TOGGLE_RECIPE_IN_BOX", payload: recipeId }),
+      toggleRecipeInBox: (recipeId) => {
+        const nextState = listoboxReducer(state, {
+          type: "TOGGLE_RECIPE_IN_BOX",
+          payload: recipeId,
+        });
+        dispatch({ type: "TOGGLE_RECIPE_IN_BOX", payload: recipeId });
+        void syncBoxToCloud(nextState);
+      },
       openAllergenModal: (recipeId) =>
         dispatch({ type: "OPEN_ALLERGEN_MODAL", payload: recipeId }),
       closeAllergenModal: () => dispatch({ type: "CLOSE_ALLERGEN_MODAL" }),
@@ -599,24 +599,47 @@ export function ListoBoxProvider({ children }: { children: React.ReactNode }) {
       openSwapSheet: (recipeId) =>
         dispatch({ type: "OPEN_SWAP_SHEET", payload: recipeId }),
       closeSwapSheet: () => dispatch({ type: "CLOSE_SWAP_SHEET" }),
-      saveRecipeSwap: (recipeId, proteinId, sideSwapId, extraCostCOP) =>
-        dispatch({
+      saveRecipeSwap: (recipeId, proteinId, sideSwapId, extraCostCOP) => {
+        const action: ListoBoxAction = {
           type: "SAVE_RECIPE_SWAP",
           payload: { recipeId, proteinId, sideSwapId, extraCostCOP },
-        }),
-      authenticateGuest: (method, phone) =>
-        dispatch({
+        };
+        const nextState = listoboxReducer(state, action);
+        dispatch(action);
+        void syncBoxToCloud(nextState);
+      },
+      authenticateGuest: (method, phone) => {
+        const action: ListoBoxAction = {
           type: "AUTHENTICATE_GUEST",
           payload: { method, phone },
-        }),
+        };
+        const nextState = listoboxReducer(state, action);
+        dispatch(action);
+        if (method === "google") {
+          void startGoogleOAuthIfConfigured();
+        } else {
+          void syncGuestClaimToCloud(nextState);
+        }
+      },
       updateCheckoutForm: (fields) =>
         dispatch({ type: "UPDATE_CHECKOUT_FORM", payload: fields }),
       submitCheckoutOrder: () => dispatch({ type: "SUBMIT_CHECKOUT_ORDER" }),
       goToActiveHome: () => dispatch({ type: "GO_TO_ACTIVE_HOME" }),
-      toggleSkipWeek: () => dispatch({ type: "TOGGLE_SKIP_WEEK" }),
+      toggleSkipWeek: () => {
+        const nextState = listoboxReducer(state, { type: "TOGGLE_SKIP_WEEK" });
+        dispatch({ type: "TOGGLE_SKIP_WEEK" });
+        void syncSkipWeekToCloud(
+          nextState.isWeekSkipped,
+          nextState.isAuthenticated
+        );
+      },
       openSkipWeekModal: () => dispatch({ type: "OPEN_SKIP_WEEK_MODAL" }),
       closeSkipWeekModal: () => dispatch({ type: "CLOSE_SKIP_WEEK_MODAL" }),
-      confirmSkipWeek: () => dispatch({ type: "CONFIRM_SKIP_WEEK" }),
+      confirmSkipWeek: () => {
+        const nextState = listoboxReducer(state, { type: "CONFIRM_SKIP_WEEK" });
+        dispatch({ type: "CONFIRM_SKIP_WEEK" });
+        void syncSkipWeekToCloud(true, nextState.isAuthenticated);
+      },
       openHelpSheet: () => dispatch({ type: "OPEN_HELP_SHEET" }),
       closeHelpSheet: () => dispatch({ type: "CLOSE_HELP_SHEET" }),
       simulatePullRefresh: () => dispatch({ type: "SIMULATE_PULL_REFRESH" }),

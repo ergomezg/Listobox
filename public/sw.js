@@ -1,4 +1,4 @@
-const CACHE_NAME = "listobox-pwa-v1";
+const CACHE_NAME = "listobox-pwa-v2";
 
 const APP_SHELL_ASSETS = [
   "/",
@@ -110,7 +110,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/_next/webpack-hmr") || url.pathname === "/sw.js") {
+  if (
+    url.pathname.startsWith("/_next/webpack-hmr") ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/auth/") ||
+    url.pathname === "/sw.js"
+  ) {
     return;
   }
 
