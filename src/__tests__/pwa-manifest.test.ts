@@ -60,14 +60,16 @@ describe("T-04: Instalabilidad PWA — Manifiesto, Iconos Adaptativos y Service 
     expect(fs.existsSync(legacyPath)).toBe(false);
   });
 
-  it("debe contar con Service Worker public/sw.js con manejadores install, activate y fetch", () => {
+  it("debe contar con Service Worker public/sw.js con manejadores install, activate, fetch y exclusión de /api y /auth", () => {
     const swPath = path.join(PUBLIC_DIR, "sw.js");
     expect(fs.existsSync(swPath)).toBe(true);
 
     const content = fs.readFileSync(swPath, "utf8");
-    expect(content).toContain("listobox-pwa-v1");
+    expect(content).toContain("listobox-pwa-v2");
     expect(content).toContain('addEventListener("install"');
     expect(content).toContain('addEventListener("activate"');
     expect(content).toContain('addEventListener("fetch"');
+    expect(content).toContain('url.pathname.startsWith("/api/")');
+    expect(content).toContain('url.pathname.startsWith("/auth/")');
   });
 });

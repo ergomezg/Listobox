@@ -42,3 +42,5 @@
 15. **D-15 (ESLint 9 Flat Config Estricto y Pipeline Unificado `npm run check`):**
    - Se reemplazó `next lint` deprecado por `eslint.config.mjs` (`next/core-web-vitals` + `next/typescript` + bloqueo en error de `any`, `@ts-ignore`, `<img>` e iconos fuera de Phosphor) con `--max-warnings=0` (ADR 006).
    - Se formalizaron los scripts `"typecheck"` y `"check": "npm run typecheck && npm run lint && npm test"` en `package.json`.
+16. **D-16 (Arquitectura Fase P2: Supabase + Auth Híbrido + Adaptador Wompi):**
+   - Se definió ejecutar `T-07` (Supabase PostgreSQL + RLS + Google OAuth / Magic Link + Route Handlers `/api/*`) antes de `T-06` (adaptador Wompi + simulador Sandbox local), preservando *Guest-First* y degradación segura sin `.env.local` (ADR 007).
