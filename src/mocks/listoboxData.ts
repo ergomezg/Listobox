@@ -577,6 +577,7 @@ export const INITIAL_LISTOBOX_STATE: ListoBoxState = {
     addressLine1: "Cra. 7 # 115 - 32",
     addressLine2: "Apto 402, Torre B",
     city: "Bogotá D.C. — Usaquén",
+    contactPhone: "300 123 4567",
     deliveryDay: "martes-24",
     paymentMethod: "tarjeta",
     pseBank: "Bancolombia",

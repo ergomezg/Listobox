@@ -130,6 +130,7 @@ export interface CheckoutFormState {
   addressLine1: string;
   addressLine2: string;
   city: string;
+  contactPhone?: string;
   deliveryDay: "martes-24" | "miercoles-25";
   paymentMethod: LocalPaymentMethodId;
   pseBank: string;

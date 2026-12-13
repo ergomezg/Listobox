@@ -86,8 +86,11 @@ export function AllergenBlockModal({
           Ingrediente no seguro para tu salud
         </h2>
         <p id="allergen-modal-desc" className="mt-8 text-body-sm text-slate-gray">
-          Bloqueado por tu seguridad: contiene mariscos registrados en tus
-          alergias.
+          Bloqueado por tu seguridad: contiene{" "}
+          <span className="font-bold text-danger-dark">
+            {blockedRecipe.allergenDetailLabel ?? "ingredientes vetados"}
+          </span>
+          .
         </p>
 
         {/* Blocked Dish Card */}
@@ -105,13 +108,13 @@ export function AllergenBlockModal({
             </div>
           </div>
 
-          <div className="min-w-0">
-            <p className="text-body-sm font-extrabold text-forest-shadow whitespace-nowrap">
-              Cazuela de Langostinos al Coco
+          <div className="min-w-0 flex-1">
+            <p className="text-body-sm font-extrabold text-forest-shadow truncate">
+              {blockedRecipe.title}
             </p>
             <span className="mt-4 inline-block px-8 py-2 rounded-full bg-danger-light text-danger-dark text-micro font-bold whitespace-nowrap">
               {blockedRecipe.allergenDetailLabel ??
-                "Contiene: Langostinos / Crustáceos"}
+                "Contiene: Alérgenos vetados"}
             </span>
           </div>
         </div>
@@ -124,7 +127,7 @@ export function AllergenBlockModal({
               <span>RECOMENDACIÓN SEGURA INMEDIATA</span>
             </div>
             <span className="text-caption font-bold text-deep-forest text-left">
-              100% libre de mariscos
+              100% libre de alérgenos
             </span>
           </div>
 
@@ -134,8 +137,8 @@ export function AllergenBlockModal({
 
           <div className="mt-4 flex items-center justify-between gap-8">
             <p className="text-body-sm text-slate-gray">
-              Pescado blanco artesanal · {safeAlternative.proteinGrams}g prot ·{" "}
-              {safeAlternative.prepTimeMinutes} min
+              {safeAlternative.categoryLabel} · {safeAlternative.proteinGrams}g
+              prot · {safeAlternative.prepTimeMinutes} min
             </p>
             <span className="px-10 py-4 rounded-full bg-cream-canvas text-deep-forest text-body-sm font-extrabold shrink-0">
               +$0
