@@ -40,6 +40,8 @@ export function MobileShell({
     }
   }, [activeTab, currentScreen]);
 
+  const isWizardScreen = currentScreen?.startsWith("wizard-");
+
   return (
     <div className="w-full max-w-md mx-auto relative h-dvh max-h-dvh overflow-hidden flex flex-col bg-cream-canvas shadow-xl">
       <div
@@ -58,7 +60,11 @@ export function MobileShell({
 
       <main
         ref={mainRef}
-        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain no-scrollbar"
+        className={`flex-1 min-h-0 overscroll-y-contain no-scrollbar ${
+          isWizardScreen
+            ? "flex flex-col overflow-hidden"
+            : "overflow-y-auto overflow-x-hidden"
+        }`}
       >
         {children}
       </main>

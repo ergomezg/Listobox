@@ -6,7 +6,7 @@ import { ArrowRight, Star, Users } from "@phosphor-icons/react";
 import { formatCOP, ScreenId } from "@/types/listobox";
 import { useListoBox } from "@/context/ListoBoxContext";
 import { HERO_IMAGES } from "@/mocks/listoboxData";
-import { WizardProgressBar } from "@/components/ui/WizardProgressBar";
+import { WizardStepLayout } from "@/components/ui/WizardStepLayout";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { SelectableCard } from "@/components/ui/SelectableCard";
 import { StickyDock } from "@/components/ui/StickyBoxDock";
@@ -59,13 +59,21 @@ export function WizardStep1Screen() {
       : `${state.peopleCount} Personas`;
 
   return (
-    <div className="pb-24">
-      <WizardProgressBar
-        currentStep={1}
-        onStepSelect={(step) => navigateScreen(STEP_MAP[step])}
-      />
-
-      <div className="px-16 pt-16 pb-120">
+    <WizardStepLayout
+      currentStep={1}
+      onStepSelect={(step) => navigateScreen(STEP_MAP[step])}
+      footer={
+        <StickyDock
+          variant="banner-cta"
+          topBannerText="Has diseñado tu semana gourmet"
+          topBannerAlign="left"
+          ctaText="Continuar"
+          ctaRightIcon={<ArrowRight weight="bold" size={16} />}
+          onContinue={() => navigateScreen("wizard-step-2")}
+        />
+      }
+    >
+      <div className="px-16 pt-16 pb-24">
         {/* Hero Image */}
         <div className="relative h-180 w-full rounded-2xl overflow-hidden bg-warm-sand">
           <Image
@@ -152,16 +160,6 @@ export function WizardStep1Screen() {
           </div>
         </div>
       </div>
-
-      {/* Floating Sticky Dock (docs/02 - Onboarding Wizard - Suscripción 1.png) */}
-      <StickyDock
-        variant="banner-cta"
-        topBannerText="Has diseñado tu semana gourmet"
-        topBannerAlign="left"
-        ctaText="Continuar"
-        ctaRightIcon={<ArrowRight weight="bold" size={16} />}
-        onContinue={() => navigateScreen("wizard-step-2")}
-      />
-    </div>
+    </WizardStepLayout>
   );
 }

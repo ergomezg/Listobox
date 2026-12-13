@@ -13,7 +13,7 @@ import {
 import { formatCOP, ScreenId } from "@/types/listobox";
 import { useListoBox } from "@/context/ListoBoxContext";
 import { HERO_IMAGES } from "@/mocks/listoboxData";
-import { WizardProgressBar } from "@/components/ui/WizardProgressBar";
+import { WizardStepLayout } from "@/components/ui/WizardStepLayout";
 import { RecipeCard } from "@/components/ui/RecipeCard";
 import { PillButton } from "@/components/ui/PillButton";
 import { QualityPromiseSection } from "@/components/ui/QualityPromiseSection";
@@ -58,11 +58,22 @@ export function WizardStep4Screen() {
   const hasSeafoodVeto = state.vetoedAllergens.includes("mariscos");
 
   return (
-    <div>
-      <WizardProgressBar
-        currentStep={4}
-        onStepSelect={(step) => navigateScreen(STEP_MAP[step])}
-      />
+    <WizardStepLayout
+      currentStep={4}
+      onStepSelect={(step) => navigateScreen(STEP_MAP[step])}
+      contentClassName="pb-24"
+      footer={
+        <StickyDock
+          variant="banner-cta"
+          topBannerText="Sin cláusulas de permanencia · Pausa o cancela tu plan en 1 solo tap"
+          topBannerAlign="center"
+          ctaLeftIcon={<ShoppingBag weight="bold" size={20} />}
+          ctaText="IR AL CHECKOUT"
+          ctaPriceBadge={`+${formatCOP(discountedTotalCOP)} COP`}
+          onContinue={() => navigateScreen("checkout")}
+        />
+      }
+    >
 
       {/* 1. Header & Hero Image */}
       <div className="px-16 pt-16 pb-20">
@@ -306,18 +317,7 @@ export function WizardStep4Screen() {
       </section>
 
       {/* 6. Promesa de Calidad ListoBox */}
-      <QualityPromiseSection className="pt-24 pb-120" />
-
-      {/* 7. Bottom Floating Sticky Dock (docs/06 - Onboarding Wizard - Suscripción 3.png) */}
-      <StickyDock
-        variant="banner-cta"
-        topBannerText="Sin cláusulas de permanencia · Pausa o cancela tu plan en 1 solo tap"
-        topBannerAlign="center"
-        ctaLeftIcon={<ShoppingBag weight="bold" size={20} />}
-        ctaText="IR AL CHECKOUT"
-        ctaPriceBadge={`+${formatCOP(discountedTotalCOP)} COP`}
-        onContinue={() => navigateScreen("checkout")}
-      />
-    </div>
+      <QualityPromiseSection className="pt-24 pb-24" />
+    </WizardStepLayout>
   );
 }

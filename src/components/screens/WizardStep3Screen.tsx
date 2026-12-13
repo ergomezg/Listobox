@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ScreenId } from "@/types/listobox";
 import { useListoBox } from "@/context/ListoBoxContext";
 import { HERO_IMAGES } from "@/mocks/listoboxData";
-import { WizardProgressBar } from "@/components/ui/WizardProgressBar";
+import { WizardStepLayout } from "@/components/ui/WizardStepLayout";
 import { BoxProgressSummary } from "@/components/ui/BoxProgressSummary";
 import { CategoryFilterPills } from "@/components/ui/CategoryFilterPills";
 import { RecipeCard } from "@/components/ui/RecipeCard";
@@ -42,13 +42,20 @@ export function WizardStep3Screen() {
         );
 
   return (
-    <div>
-      <WizardProgressBar
-        currentStep={3}
-        onStepSelect={(step) => navigateScreen(STEP_MAP[step])}
-      />
-
-      <div className="px-16 pt-16 pb-120">
+    <WizardStepLayout
+      currentStep={3}
+      onStepSelect={(step) => navigateScreen(STEP_MAP[step])}
+      footer={
+        <StickyBoxDock
+          selectedCount={state.selectedSlots.length}
+          targetCount={state.mealsPerWeek}
+          subtotalCOP={discountedTotalCOP}
+          totalPortions={totalPortions}
+          onContinue={() => navigateScreen("wizard-step-4")}
+        />
+      }
+    >
+      <div className="px-16 pt-16 pb-24">
         {/* Hero Image */}
         <div className="relative h-160 w-full rounded-2xl overflow-hidden bg-warm-sand">
           <Image
@@ -115,15 +122,6 @@ export function WizardStep3Screen() {
           })}
         </div>
       </div>
-
-      {/* Persistent Sticky Box Dock */}
-      <StickyBoxDock
-        selectedCount={state.selectedSlots.length}
-        targetCount={state.mealsPerWeek}
-        subtotalCOP={discountedTotalCOP}
-        totalPortions={totalPortions}
-        onContinue={() => navigateScreen("wizard-step-4")}
-      />
-    </div>
+    </WizardStepLayout>
   );
 }

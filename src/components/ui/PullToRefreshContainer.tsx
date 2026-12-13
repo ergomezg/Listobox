@@ -46,12 +46,16 @@ export function PullToRefreshContainer({
     setTouchStartY(null);
   };
 
+  const isWizardScreen = state.currentScreen.startsWith("wizard-");
+
   return (
     <div
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className="relative"
+      className={`relative ${
+        isWizardScreen ? "h-full flex flex-col min-h-0" : ""
+      }`}
     >
       {(pullDistance > 12 || isRefreshing) && (
         <div className="flex items-center justify-center gap-8 py-8 bg-sage-mist text-deep-forest text-caption font-bold border-b border-warm-sand">

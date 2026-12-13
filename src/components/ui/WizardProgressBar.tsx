@@ -7,6 +7,7 @@ interface WizardProgressBarProps {
   currentStep: 1 | 2 | 3 | 4;
   totalSteps?: number;
   label?: string;
+  className?: string;
   onStepSelect?: (step: 1 | 2 | 3 | 4) => void;
 }
 
@@ -14,6 +15,7 @@ export function WizardProgressBar({
   currentStep,
   totalSteps = 4,
   label = "Diseña tu semana",
+  className = "",
   onStepSelect,
 }: WizardProgressBarProps) {
   const widthClass =
@@ -26,7 +28,7 @@ export function WizardProgressBar({
       : "w-full";
 
   return (
-    <div className="bg-sage-mist px-16 py-12">
+    <div className={`bg-sage-mist px-16 py-12 ${className}`}>
       <div className="flex items-center justify-between mb-8">
         <div className="inline-flex items-center gap-6 text-deep-forest text-body-sm font-bold">
           <ShieldCheck weight="regular" size={16} />

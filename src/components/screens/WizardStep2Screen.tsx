@@ -28,7 +28,7 @@ import {
   HERO_IMAGES,
   PROTEIN_AFFINITIES,
 } from "@/mocks/listoboxData";
-import { WizardProgressBar } from "@/components/ui/WizardProgressBar";
+import { WizardStepLayout } from "@/components/ui/WizardStepLayout";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { SelectableCard } from "@/components/ui/SelectableCard";
 import { StickyDock } from "@/components/ui/StickyBoxDock";
@@ -81,11 +81,27 @@ export function WizardStep2Screen() {
   };
 
   return (
-    <div className="pb-24">
-      <WizardProgressBar
-        currentStep={2}
-        onStepSelect={(step) => navigateScreen(STEP_MAP[step])}
-      />
+    <WizardStepLayout
+      currentStep={2}
+      onStepSelect={(step) => navigateScreen(STEP_MAP[step])}
+      contentClassName="pb-24"
+      footer={
+        <StickyDock
+          variant="banner-cta"
+          topBannerText={
+            <>
+              <span>Has configurado tus ingredientes favoritos</span>
+              <br />
+              <span>vetos médicos y alérgenos</span>
+            </>
+          }
+          topBannerAlign="left"
+          ctaText="Continuar"
+          ctaRightIcon={<ArrowRight weight="bold" size={16} />}
+          onContinue={() => navigateScreen("wizard-step-3")}
+        />
+      }
+    >
 
       {/* Top Section on Cream Canvas */}
       <div className="px-16 pt-16 pb-20">
@@ -228,7 +244,7 @@ export function WizardStep2Screen() {
       </section>
 
       {/* 3. Tiempo Máximo de Cocción */}
-      <section className="px-16 pt-24 pb-120">
+      <section className="px-16 pt-24 pb-24">
         <SectionHeader
           squareBullet
           title="Tiempo Máximo de Cocción"
@@ -273,22 +289,6 @@ export function WizardStep2Screen() {
           </div>
         </div>
       </section>
-
-      {/* Floating Sticky Dock (docs/03 - Onboarding Wizard - Suscripción 2.png) */}
-      <StickyDock
-        variant="banner-cta"
-        topBannerText={
-          <>
-            <span>Has configurado tus ingredientes favoritos</span>
-            <br />
-            <span>vetos médicos y alérgenos</span>
-          </>
-        }
-        topBannerAlign="left"
-        ctaText="Continuar"
-        ctaRightIcon={<ArrowRight weight="bold" size={16} />}
-        onContinue={() => navigateScreen("wizard-step-3")}
-      />
-    </div>
+    </WizardStepLayout>
   );
 }
