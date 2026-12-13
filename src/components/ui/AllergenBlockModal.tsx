@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   CheckCircle,
@@ -12,6 +13,12 @@ import {
 } from "@phosphor-icons/react";
 import { Recipe } from "@/types/listobox";
 import { PillButton } from "@/components/ui/PillButton";
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  REDUCED_TRANSITION,
+  useListoMotionReduced,
+} from "@/lib/motion";
 
 interface AllergenBlockModalProps {
   isOpen: boolean;
@@ -33,6 +40,8 @@ export function AllergenBlockModal({
   onDismiss,
   onEditRestrictions,
 }: AllergenBlockModalProps) {
+  const reduced = useListoMotionReduced();
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -44,17 +53,55 @@ export function AllergenBlockModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onDismiss]);
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="allergen-modal-title"
-      aria-describedby="allergen-modal-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center p-16 bg-forest-shadow/75 backdrop-blur-xs"
-    >
-      <div className="w-full max-w-md bg-cream-canvas rounded-3xl p-20 shadow-xl border border-warm-sand">
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="allergen-modal-backdrop"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="allergen-modal-title"
+          aria-describedby="allergen-modal-desc"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{
+            opacity: 0,
+            transition: reduced
+              ? REDUCED_TRANSITION
+              : {
+                  duration: MOTION_DURATION.sheetExit,
+                  ease: MOTION_EASE.exit,
+                },
+          }}
+          transition={
+            reduced
+              ? REDUCED_TRANSITION
+              : { duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }
+          }
+          className="fixed inset-0 z-50 flex items-center justify-center p-16 bg-forest-shadow/80 backdrop-blur-xs"
+        >
+          <motion.div
+            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+            exit={
+              reduced
+                ? { opacity: 0, transition: REDUCED_TRANSITION }
+                : {
+                    opacity: 0,
+                    scale: 0.96,
+                    transition: {
+                      duration: MOTION_DURATION.sheetExit,
+                      ease: MOTION_EASE.exit,
+                    },
+                  }
+            }
+            transition={
+              reduced
+                ? REDUCED_TRANSITION
+                : { duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }
+            }
+            className="w-full max-w-md bg-cream-canvas rounded-3xl p-20 shadow-xl border border-warm-sand"
+          >
         {/* Top Header Row */}
         <div className="flex items-center justify-between gap-8">
           <div className="flex items-center gap-10">
@@ -180,7 +227,9 @@ export function AllergenBlockModal({
             <ArrowRight weight="bold" size={14} />
           </button>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

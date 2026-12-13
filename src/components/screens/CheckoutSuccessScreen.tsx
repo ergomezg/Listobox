@@ -2,9 +2,11 @@
 
 import React from "react";
 import Image from "next/image";
+import { motion } from "motion/react";
 import {
   ArrowRight,
   CalendarCheck,
+  Check,
   CheckCircle,
   Clock,
   MapPin,
@@ -18,10 +20,27 @@ import { useListoBox } from "@/context/ListoBoxContext";
 import { HERO_IMAGES } from "@/mocks/listoboxData";
 import { BadgePill } from "@/components/ui/BadgePill";
 import { PillButton } from "@/components/ui/PillButton";
+import {
+  clampStaggerDelay,
+  MOTION_DURATION,
+  MOTION_EASE,
+  REDUCED_TRANSITION,
+  useListoMotionReduced,
+} from "@/lib/motion";
 
 export function CheckoutSuccessScreen() {
+  const reduced = useListoMotionReduced();
   const { state, recipes, totalPortions, subtotalCOP, goToActiveHome } =
     useListoBox();
+
+  const blockTransition = (index: number) =>
+    reduced
+      ? REDUCED_TRANSITION
+      : {
+          duration: MOTION_DURATION.moderate,
+          delay: clampStaggerDelay(index, MOTION_DURATION.staggerCelebrate),
+          ease: MOTION_EASE.enter,
+        };
 
   const selectedRecipes = state.selectedSlots
     .map((slot) => recipes.find((r) => r.id === slot.recipeId))
@@ -34,12 +53,38 @@ export function CheckoutSuccessScreen() {
 
   return (
     <div className="pb-24 px-16 pt-20">
-      {/* Top Confirmation Card */}
-      <div className="bg-deep-forest text-surface-white rounded-3xl p-24 shadow-xl">
+      {/* Top Confirmation Card (Block 0) */}
+      <motion.div
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+        animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={blockTransition(0)}
+        className="bg-deep-forest text-surface-white rounded-3xl p-24 shadow-xl"
+      >
         <div className="flex items-center justify-between gap-8">
-          <BadgePill variant="lime" icon={<SealCheck weight="fill" size={14} />}>
-            SUSCRIPCIÓN ACTIVA
-          </BadgePill>
+          <div className="flex items-center gap-10">
+            <motion.span
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+              transition={
+                reduced
+                  ? REDUCED_TRANSITION
+                  : {
+                      duration: MOTION_DURATION.celebrate,
+                      ease: MOTION_EASE.enter,
+                    }
+              }
+              className="w-36 h-36 rounded-full bg-lime-glow text-forest-shadow flex items-center justify-center shrink-0"
+              aria-hidden="true"
+            >
+              <Check weight="bold" size={20} />
+            </motion.span>
+            <BadgePill
+              variant="lime"
+              icon={<SealCheck weight="fill" size={14} />}
+            >
+              SUSCRIPCIÓN ACTIVA
+            </BadgePill>
+          </div>
           <span className="text-caption font-extrabold text-lime-glow">
             Orden {state.orderNumber}
           </span>
@@ -54,8 +99,13 @@ export function CheckoutSuccessScreen() {
           locales y programado tu despacho refrigerado.
         </p>
 
-        {/* Key Logistics Highlights */}
-        <div className="mt-20 bg-cream-canvas text-forest-shadow rounded-2xl p-16 flex flex-col gap-12">
+        {/* Key Logistics Highlights (Block 1) */}
+        <motion.div
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+          animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={blockTransition(1)}
+          className="mt-20 bg-cream-canvas text-forest-shadow rounded-2xl p-16 flex flex-col gap-12"
+        >
           <div className="flex items-start gap-12">
             <div className="w-36 h-36 rounded-full bg-sage-mist text-deep-forest flex items-center justify-center shrink-0">
               <Truck weight="regular" size={18} />
@@ -98,11 +148,16 @@ export function CheckoutSuccessScreen() {
               </span>
             </div>
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
-      {/* Box Summary Preview */}
-      <section className="mt-20 bg-surface-card rounded-3xl p-16 border border-warm-sand">
+      {/* Box Summary Preview (Block 2) */}
+      <motion.section
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+        animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={blockTransition(2)}
+        className="mt-20 bg-surface-card rounded-3xl p-16 border border-warm-sand"
+      >
         <div className="flex items-center justify-between gap-8 mb-12">
           <div className="inline-flex items-center gap-8 text-deep-forest font-bold text-body">
             <Package weight="regular" size={20} />
@@ -150,10 +205,15 @@ export function CheckoutSuccessScreen() {
             </div>
           ))}
         </div>
-      </section>
+      </motion.section>
 
-      {/* Primary Action to Transition to 08 - Home - Usuario activo.png */}
-      <div className="mt-20 flex flex-col gap-10">
+      {/* Primary Action to Transition to 08 - Home - Usuario activo.png (Block 3) */}
+      <motion.div
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+        animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={blockTransition(3)}
+        className="mt-20 flex flex-col gap-10"
+      >
         <PillButton
           variant="lime"
           size="lg"
@@ -162,7 +222,7 @@ export function CheckoutSuccessScreen() {
         >
           Gestionar mi caja semanal
         </PillButton>
-      </div>
+      </motion.div>
     </div>
   );
 }

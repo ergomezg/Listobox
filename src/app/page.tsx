@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { AnimatePresence, MotionConfig } from "motion/react";
 import { useListoBox } from "@/context/ListoBoxContext";
 import { MobileShell } from "@/components/ui/MobileShell";
 import { PullToRefreshContainer } from "@/components/ui/PullToRefreshContainer";
@@ -117,57 +118,64 @@ export default function ListoBoxAppPage() {
   };
 
   return (
-    <MobileShell
-      activeTab={state.activeTab}
-      currentScreen={state.currentScreen}
-      boxCount={state.selectedSlots.length}
-      isSheetOpen={Boolean(state.swapSheetRecipeId)}
-      onTabChange={setBottomTab}
-      onBackClick={handleBackClick}
-      onLogoClick={() =>
-        navigateScreen(state.isSubscribedUser ? "home-active" : "home-guest")
-      }
-      onHelpClick={openHelpSheet}
-      onProfileClick={() => setBottomTab("profile")}
-    >
-      <PullToRefreshContainer>
-        {state.swapSheetRecipeId ? (
-          <IngredientSwapSheet
-            isOpen={true}
-            recipe={swapRecipe}
-            peopleCount={state.peopleCount}
-            initialProteinId={swapExistingSlot?.selectedProteinId}
-            initialSideSwapId={swapExistingSlot?.selectedSideSwapId}
-            onSaveSwap={saveRecipeSwap}
-            onClose={closeSwapSheet}
-          />
-        ) : (
-          renderScreen()
-        )}
-      </PullToRefreshContainer>
+    <MotionConfig reducedMotion="user">
+      <MobileShell
+        activeTab={state.activeTab}
+        currentScreen={state.currentScreen}
+        boxCount={state.selectedSlots.length}
+        isSheetOpen={Boolean(state.swapSheetRecipeId)}
+        onTabChange={setBottomTab}
+        onBackClick={handleBackClick}
+        onLogoClick={() =>
+          navigateScreen(state.isSubscribedUser ? "home-active" : "home-guest")
+        }
+        onHelpClick={openHelpSheet}
+        onProfileClick={() => setBottomTab("profile")}
+      >
+        <PullToRefreshContainer>
+          <AnimatePresence mode="wait" initial={false}>
+            {state.swapSheetRecipeId ? (
+              <IngredientSwapSheet
+                key={`swap-sheet-${state.swapSheetRecipeId}`}
+                isOpen={true}
+                recipe={swapRecipe}
+                peopleCount={state.peopleCount}
+                initialProteinId={swapExistingSlot?.selectedProteinId}
+                initialSideSwapId={swapExistingSlot?.selectedSideSwapId}
+                onSaveSwap={saveRecipeSwap}
+                onClose={closeSwapSheet}
+              />
+            ) : (
+              <React.Fragment key={`screen-${state.currentScreen}`}>
+                {renderScreen()}
+              </React.Fragment>
+            )}
+          </AnimatePresence>
+        </PullToRefreshContainer>
 
-      <AllergenBlockModal
-        isOpen={Boolean(state.allergenModalRecipeId)}
-        blockedRecipe={blockedRecipe}
-        safeAlternative={safeAlternative}
-        onAcceptAlternative={acceptSafeAlternative}
-        onDismiss={closeAllergenModal}
-        onEditRestrictions={() => {
-          closeAllergenModal();
-          navigateScreen("wizard-step-2");
-        }}
-      />
+        <AllergenBlockModal
+          isOpen={Boolean(state.allergenModalRecipeId)}
+          blockedRecipe={blockedRecipe}
+          safeAlternative={safeAlternative}
+          onAcceptAlternative={acceptSafeAlternative}
+          onDismiss={closeAllergenModal}
+          onEditRestrictions={() => {
+            closeAllergenModal();
+            navigateScreen("wizard-step-2");
+          }}
+        />
 
-      <SkipWeekModal
-        isOpen={Boolean(state.isSkipWeekModalOpen)}
-        onConfirm={confirmSkipWeek}
-        onCancel={closeSkipWeekModal}
-      />
+        <SkipWeekModal
+          isOpen={Boolean(state.isSkipWeekModalOpen)}
+          onConfirm={confirmSkipWeek}
+          onCancel={closeSkipWeekModal}
+        />
 
-      <HelpCenterSheet
-        isOpen={Boolean(state.isHelpSheetOpen)}
-        onClose={closeHelpSheet}
-      />
-    </MobileShell>
+        <HelpCenterSheet
+          isOpen={Boolean(state.isHelpSheetOpen)}
+          onClose={closeHelpSheet}
+        />
+      </MobileShell>
+    </MotionConfig>
   );
 }

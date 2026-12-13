@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Check,
   Checks,
@@ -19,6 +20,12 @@ import {
 import { formatCOP, Recipe } from "@/types/listobox";
 import { PillButton } from "@/components/ui/PillButton";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  REDUCED_TRANSITION,
+  useListoMotionReduced,
+} from "@/lib/motion";
 
 interface IngredientSwapSheetProps {
   isOpen: boolean;
@@ -44,6 +51,7 @@ export function IngredientSwapSheet({
   onSaveSwap,
   onClose,
 }: IngredientSwapSheetProps) {
+  const reduced = useListoMotionReduced();
   const [selectedProteinId, setSelectedProteinId] = useState<string>(
     initialProteinId && initialProteinId !== recipe.defaultProteinId
       ? initialProteinId
@@ -89,11 +97,24 @@ export function IngredientSwapSheet({
   };
 
   return (
-    <div
+    <motion.div
       role="dialog"
       aria-modal="true"
       aria-labelledby="swap-sheet-title"
-      className="relative z-50 bg-forest-shadow/75"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{
+        opacity: 0,
+        transition: reduced
+          ? REDUCED_TRANSITION
+          : { duration: MOTION_DURATION.sheetExit, ease: MOTION_EASE.exit },
+      }}
+      transition={
+        reduced
+          ? REDUCED_TRANSITION
+          : { duration: MOTION_DURATION.sheet, ease: MOTION_EASE.enter }
+      }
+      className="relative z-50 bg-forest-shadow/80"
     >
       {/* Dimmed Background Context Header matching 05 - Bottomsheet cambio ingrediente.png */}
       <div className="px-16 pt-14 pb-20 opacity-35 pointer-events-none select-none">
@@ -109,7 +130,27 @@ export function IngredientSwapSheet({
         </p>
       </div>
 
-      <div className="-mt-16 w-full max-w-md mx-auto bg-cream-canvas rounded-t-3xl pt-12 pb-24 px-16 shadow-xl border-t border-warm-sand relative z-10">
+      <motion.div
+        initial={reduced ? { opacity: 0 } : { y: "100%" }}
+        animate={reduced ? { opacity: 1 } : { y: 0 }}
+        exit={
+          reduced
+            ? { opacity: 0, transition: REDUCED_TRANSITION }
+            : {
+                y: "100%",
+                transition: {
+                  duration: MOTION_DURATION.sheetExit,
+                  ease: MOTION_EASE.exit,
+                },
+              }
+        }
+        transition={
+          reduced
+            ? REDUCED_TRANSITION
+            : { duration: MOTION_DURATION.sheet, ease: MOTION_EASE.enter }
+        }
+        className="-mt-16 w-full max-w-md mx-auto bg-cream-canvas rounded-t-3xl pt-12 pb-24 px-16 shadow-xl border-t border-warm-sand relative z-10"
+      >
         {/* Top Handle + Close */}
         <div className="relative flex items-center justify-center pb-8">
           <span className="w-48 h-4 rounded-full bg-warm-gray/45 inline-block" />
@@ -234,13 +275,42 @@ export function IngredientSwapSheet({
 
                   {/* Radio Indicator */}
                   <div
+                    style={{
+                      transitionProperty: "background-color, border-color",
+                      transitionDuration: "var(--motion-duration-base)",
+                      transitionTimingFunction: "var(--motion-ease-standard)",
+                    }}
                     className={`w-24 h-24 rounded-full flex items-center justify-center shrink-0 ${
                       isSelected
                         ? "bg-deep-forest text-surface-white"
                         : "border border-warm-gray/40 bg-cream-canvas"
                     }`}
                   >
-                    {isSelected && <Check weight="bold" size={14} />}
+                    <AnimatePresence initial={false}>
+                      {isSelected && (
+                        <motion.span
+                          key="protein-check"
+                          initial={
+                            reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }
+                          }
+                          animate={
+                            reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }
+                          }
+                          exit={{ opacity: 0 }}
+                          transition={
+                            reduced
+                              ? REDUCED_TRANSITION
+                              : {
+                                  duration: MOTION_DURATION.base,
+                                  ease: MOTION_EASE.gentle,
+                                }
+                          }
+                          className="inline-flex"
+                        >
+                          <Check weight="bold" size={14} />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </div>
                 </button>
               );
@@ -409,7 +479,7 @@ export function IngredientSwapSheet({
             <span>Puedes revertir este cambio hasta el martes a las 23:59</span>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

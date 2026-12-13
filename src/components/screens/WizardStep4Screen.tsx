@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ChatCenteredText,
   CheckCircle,
@@ -18,6 +19,12 @@ import { RecipeCard } from "@/components/ui/RecipeCard";
 import { PillButton } from "@/components/ui/PillButton";
 import { QualityPromiseSection } from "@/components/ui/QualityPromiseSection";
 import { StickyDock } from "@/components/ui/StickyBoxDock";
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  REDUCED_TRANSITION,
+  useListoMotionReduced,
+} from "@/lib/motion";
 
 const STEP_MAP: Record<1 | 2 | 3 | 4, ScreenId> = {
   1: "wizard-step-1",
@@ -27,6 +34,7 @@ const STEP_MAP: Record<1 | 2 | 3 | 4, ScreenId> = {
 };
 
 export function WizardStep4Screen() {
+  const reduced = useListoMotionReduced();
   const {
     state,
     recipes,
@@ -119,13 +127,37 @@ export function WizardStep4Screen() {
             <span className="text-slate-gray">
               Subtotal caja semanal ({totalPortions}porciones)
             </span>
-            <span className="text-warm-gray line-through font-medium whitespace-nowrap shrink-0">
+            <motion.span
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={
+                reduced
+                  ? REDUCED_TRANSITION
+                  : {
+                      duration: MOTION_DURATION.moderate,
+                      ease: MOTION_EASE.enter,
+                    }
+              }
+              className="text-warm-gray line-through font-medium whitespace-nowrap shrink-0"
+            >
               {formatCOP(subtotalCOP)} COP
-            </span>
+            </motion.span>
           </div>
 
           {state.appliedCoupon && (
-            <div className="mt-10 flex items-center justify-between gap-8 text-body-sm">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={
+                reduced
+                  ? REDUCED_TRANSITION
+                  : {
+                      duration: MOTION_DURATION.moderate,
+                      ease: MOTION_EASE.enter,
+                    }
+              }
+              className="mt-10 flex items-center justify-between gap-8 text-body-sm"
+            >
               <div className="inline-flex items-center gap-6 text-deep-forest font-bold">
                 <Tag weight="regular" size={16} />
                 <span>Cupón</span>
@@ -137,16 +169,32 @@ export function WizardStep4Screen() {
                 -{state.appliedCoupon.discountPercent}% OFF (-
                 {formatCOP(discountCOP)})
               </span>
-            </div>
+            </motion.div>
           )}
 
           <div className="mt-14 pt-12 border-t border-warm-sand flex items-end justify-between gap-8">
             <div>
               <span className="block text-caption text-slate-gray">total</span>
-              <div className="flex items-baseline gap-4">
-                <span className="text-heading-mobile font-extrabold text-forest-shadow">
-                  {formatCOP(discountedTotalCOP)}
-                </span>
+              <div className="flex items-baseline gap-4 overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={discountedTotalCOP}
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                    animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={
+                      reduced
+                        ? REDUCED_TRANSITION
+                        : {
+                            duration: MOTION_DURATION.moderate,
+                            ease: MOTION_EASE.enter,
+                          }
+                    }
+                    className="text-heading-mobile font-extrabold text-forest-shadow inline-block"
+                  >
+                    {formatCOP(discountedTotalCOP)}
+                  </motion.span>
+                </AnimatePresence>
                 <span className="text-caption font-bold text-slate-gray">
                   COP
                 </span>

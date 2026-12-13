@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   Camera,
@@ -13,6 +14,12 @@ import { HelpFaqCategoryId } from "@/types/listobox";
 import { HELP_CENTER_FAQS } from "@/mocks/listoboxData";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { PillButton } from "@/components/ui/PillButton";
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  REDUCED_TRANSITION,
+  useListoMotionReduced,
+} from "@/lib/motion";
 
 interface HelpCenterSheetProps {
   isOpen: boolean;
@@ -27,6 +34,7 @@ const HELP_CATEGORIES: { id: HelpFaqCategoryId; label: string }[] = [
 ];
 
 export function HelpCenterSheet({ isOpen, onClose }: HelpCenterSheetProps) {
+  const reduced = useListoMotionReduced();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] =
     useState<HelpFaqCategoryId>("todos");
@@ -57,16 +65,53 @@ export function HelpCenterSheet({ isOpen, onClose }: HelpCenterSheetProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="help-center-title"
-      className="fixed inset-0 z-50 flex flex-col justify-end bg-forest-shadow/60"
-    >
-      <div className="w-full max-w-md mx-auto bg-cream-canvas rounded-t-3xl max-h-dvh overflow-y-auto no-scrollbar border-t border-warm-sand shadow-xl pb-[env(safe-area-inset-bottom)]">
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="help-center-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="help-center-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{
+            opacity: 0,
+            transition: reduced
+              ? REDUCED_TRANSITION
+              : {
+                  duration: MOTION_DURATION.sheetExit,
+                  ease: MOTION_EASE.exit,
+                },
+          }}
+          transition={
+            reduced
+              ? REDUCED_TRANSITION
+              : { duration: MOTION_DURATION.sheet, ease: MOTION_EASE.enter }
+          }
+          className="fixed inset-0 z-50 flex flex-col justify-end bg-forest-shadow/80"
+        >
+          <motion.div
+            initial={reduced ? { opacity: 0 } : { y: "100%" }}
+            animate={reduced ? { opacity: 1 } : { y: 0 }}
+            exit={
+              reduced
+                ? { opacity: 0, transition: REDUCED_TRANSITION }
+                : {
+                    y: "100%",
+                    transition: {
+                      duration: MOTION_DURATION.sheetExit,
+                      ease: MOTION_EASE.exit,
+                    },
+                  }
+            }
+            transition={
+              reduced
+                ? REDUCED_TRANSITION
+                : { duration: MOTION_DURATION.sheet, ease: MOTION_EASE.enter }
+            }
+            className="w-full max-w-md mx-auto bg-cream-canvas rounded-t-3xl max-h-dvh overflow-y-auto no-scrollbar border-t border-warm-sand shadow-xl pb-[env(safe-area-inset-bottom)]"
+          >
         {/* Drag Handle */}
         <div className="pt-12 flex justify-center">
           <span className="w-40 h-4 rounded-full bg-warm-gray/40 inline-block" />
@@ -237,7 +282,9 @@ export function HelpCenterSheet({ isOpen, onClose }: HelpCenterSheetProps) {
             Política de pausas y reversión
           </button>
         </footer>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

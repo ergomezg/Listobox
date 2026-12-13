@@ -2,11 +2,12 @@
 
 import React from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   ArrowsLeftRight,
   CaretDown,
-  CheckCircle,
+  Check,
   Clock,
   Plus,
   SlidersHorizontal,
@@ -14,6 +15,12 @@ import {
   Warning,
 } from "@phosphor-icons/react";
 import { formatCOP, Recipe, SelectedRecipeSlot } from "@/types/listobox";
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  REDUCED_TRANSITION,
+  useListoMotionReduced,
+} from "@/lib/motion";
 
 export type RecipeCardMode =
   | "carousel-preview"
@@ -47,6 +54,7 @@ export function RecipeCard({
   onOpenAllergenModal,
   onEditAllergensProfile,
 }: RecipeCardProps) {
+  const reduced = useListoMotionReduced();
   const isProteinSwapped = Boolean(
     selectedSlot?.selectedProteinId &&
       selectedSlot.selectedProteinId !== recipe.defaultProteinId
@@ -122,7 +130,14 @@ export function RecipeCard({
   if (mode === "active-subscriber") {
     if (isBlockedByAllergen) {
       return (
-        <article
+        <motion.article
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={
+            reduced
+              ? REDUCED_TRANSITION
+              : { duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }
+          }
           onClick={() => onOpenAllergenModal(recipe.id)}
           className="rounded-3xl border border-deep-forest/25 bg-cream-canvas p-16 cursor-pointer"
         >
@@ -171,7 +186,7 @@ export function RecipeCard({
           >
             Modificar filtros de alérgenos en Perfil
           </button>
-        </article>
+        </motion.article>
       );
     }
 
@@ -251,7 +266,16 @@ export function RecipeCard({
   // ---------------------------------------------------------------------------
   if (isBlockedByAllergen) {
     return (
-      <article className="rounded-3xl border border-deep-forest/25 bg-warm-sand/40 p-16">
+      <motion.article
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={
+          reduced
+            ? REDUCED_TRANSITION
+            : { duration: MOTION_DURATION.fast, ease: MOTION_EASE.standard }
+        }
+        className="rounded-3xl border border-deep-forest/25 bg-warm-sand/40 p-16"
+      >
         <div
           onClick={() => onOpenAllergenModal(recipe.id)}
           className="relative h-180 w-full rounded-2xl overflow-hidden bg-warm-sand cursor-pointer"
@@ -315,12 +339,19 @@ export function RecipeCard({
             <SlidersHorizontal weight="regular" size={12} />
           </button>
         </div>
-      </article>
+      </motion.article>
     );
   }
 
   return (
     <article
+      style={{
+        transitionProperty: "background-color",
+        transitionDuration: "var(--motion-duration-base)",
+        transitionTimingFunction: isSelected
+          ? "var(--motion-ease-standard)"
+          : "var(--motion-ease-exit)",
+      }}
       className={`rounded-3xl border border-deep-forest/25 p-16 ${
         isSelected ? "bg-sage-mist/40" : "bg-warm-sand/50"
       }`}
@@ -405,30 +436,90 @@ export function RecipeCard({
         </button>
       )}
 
-      {/* Main Action Button */}
-      {isSelected ? (
-        <button
-          type="button"
-          onClick={() => onToggleSelect(recipe.id)}
-          className="mt-12 w-full inline-flex items-center justify-center gap-8 py-12 px-20 rounded-full bg-deep-forest text-surface-white text-body-sm font-bold min-h-11 min-w-11 hover:opacity-95 transition-opacity cursor-pointer"
-        >
-          <CheckCircle
-            weight="regular"
-            size={18}
-            className="text-lime-glow shrink-0"
-          />
-          <span>✓ En tu caja (Tap para cambiar)</span>
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => onToggleSelect(recipe.id)}
-          className="mt-12 w-full inline-flex items-center justify-center gap-8 py-12 px-20 rounded-full bg-lime-glow text-forest-shadow text-body-sm font-extrabold min-h-11 min-w-11 hover:opacity-95 transition-opacity cursor-pointer"
-        >
-          <Plus weight="bold" size={16} />
-          <span>Agregar a mi caja</span>
-        </button>
-      )}
+      {/* Main Action Button (Card Receta — Agregar / Quitar) */}
+      <motion.button
+        type="button"
+        onClick={() => onToggleSelect(recipe.id)}
+        whileTap={reduced ? undefined : { scale: 0.97 }}
+        transition={
+          reduced
+            ? REDUCED_TRANSITION
+            : { duration: MOTION_DURATION.instant, ease: MOTION_EASE.standard }
+        }
+        style={{
+          transitionProperty: "background-color, color, opacity",
+          transitionDuration: "var(--motion-duration-base)",
+          transitionTimingFunction: isSelected
+            ? "var(--motion-ease-standard)"
+            : "var(--motion-ease-exit)",
+        }}
+        className={`mt-12 w-full inline-flex items-center justify-center gap-8 py-12 px-20 rounded-full text-body-sm min-h-11 min-w-11 hover:opacity-95 cursor-pointer ${
+          isSelected
+            ? "bg-deep-forest text-surface-white font-bold"
+            : "bg-lime-glow text-forest-shadow active:bg-lime-pill-inner font-extrabold"
+        }`}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          {isSelected ? (
+            <motion.span
+              key="in-box"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={
+                reduced
+                  ? REDUCED_TRANSITION
+                  : {
+                      duration: MOTION_DURATION.base,
+                      ease: MOTION_EASE.standard,
+                    }
+              }
+              className="inline-flex items-center justify-center gap-8"
+            >
+              <motion.span
+                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+                animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                transition={
+                  reduced
+                    ? REDUCED_TRANSITION
+                    : {
+                        duration: MOTION_DURATION.base,
+                        delay: MOTION_DURATION.stagger,
+                        ease: MOTION_EASE.gentle,
+                      }
+                }
+                className="inline-flex shrink-0"
+              >
+                <Check
+                  weight="bold"
+                  size={16}
+                  className="text-lime-glow shrink-0"
+                />
+              </motion.span>
+              <span>En tu caja (Tap para cambiar)</span>
+            </motion.span>
+          ) : (
+            <motion.span
+              key="add-to-box"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={
+                reduced
+                  ? REDUCED_TRANSITION
+                  : {
+                      duration: MOTION_DURATION.base,
+                      ease: MOTION_EASE.exit,
+                    }
+              }
+              className="inline-flex items-center justify-center gap-8"
+            >
+              <Plus weight="bold" size={16} />
+              <span>Agregar a mi caja</span>
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </motion.button>
 
       {/* Footer Link */}
       <div className="mt-8 flex justify-center">

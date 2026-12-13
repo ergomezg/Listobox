@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Bank,
   Buildings,
@@ -27,8 +28,15 @@ import { useListoBox } from "@/context/ListoBoxContext";
 import { HERO_IMAGES } from "@/mocks/listoboxData";
 import { SelectableCard } from "@/components/ui/SelectableCard";
 import { StickyDock } from "@/components/ui/StickyBoxDock";
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  REDUCED_TRANSITION,
+  useListoMotionReduced,
+} from "@/lib/motion";
 
 export function CheckoutScreen() {
+  const reduced = useListoMotionReduced();
   const {
     state,
     totalPortions,
@@ -553,15 +561,42 @@ export function CheckoutScreen() {
             className="mt-12 w-full flex items-start gap-10 text-left min-h-11 cursor-pointer"
           >
             <span
+              style={{
+                transitionProperty: "background-color, border-color",
+                transitionDuration: "var(--motion-duration-fast)",
+                transitionTimingFunction: "var(--motion-ease-standard)",
+              }}
               className={`mt-2 w-16 h-16 rounded-md flex items-center justify-center shrink-0 ${
                 checkoutForm.rememberPaymentMethod
                   ? "bg-deep-forest text-surface-white"
                   : "bg-cream-canvas border border-warm-gray"
               }`}
             >
-              {checkoutForm.rememberPaymentMethod && (
-                <Check weight="bold" size={12} />
-              )}
+              <AnimatePresence initial={false}>
+                {checkoutForm.rememberPaymentMethod && (
+                  <motion.span
+                    key="checkout-remember-check"
+                    initial={
+                      reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }
+                    }
+                    animate={
+                      reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }
+                    }
+                    exit={{ opacity: 0 }}
+                    transition={
+                      reduced
+                        ? REDUCED_TRANSITION
+                        : {
+                            duration: MOTION_DURATION.fast,
+                            ease: MOTION_EASE.gentle,
+                          }
+                    }
+                    className="inline-flex"
+                  >
+                    <Check weight="bold" size={12} />
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </span>
             <span className="text-caption text-deep-forest">
               Recordar método para futuros cobros automáticos de renovación

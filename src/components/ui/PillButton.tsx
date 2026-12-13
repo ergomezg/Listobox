@@ -1,9 +1,20 @@
 "use client";
 
 import React from "react";
+import { motion } from "motion/react";
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  REDUCED_TRANSITION,
+  useListoMotionReduced,
+} from "@/lib/motion";
 
-interface PillButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+type NativeButtonProps = Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  "onAnimationStart" | "onDragStart" | "onDragEnd" | "onDrag"
+>;
+
+interface PillButtonProps extends NativeButtonProps {
   variant?:
     | "lime"
     | "forest"
@@ -26,12 +37,16 @@ export function PillButton({
   priceBadge,
   fullWidth = true,
   className = "",
+  disabled,
+  style,
   children,
   ...props
 }: PillButtonProps) {
+  const reduced = useListoMotionReduced();
+
   const variantClasses: Record<NonNullable<PillButtonProps["variant"]>, string> =
     {
-      lime: "bg-lime-glow text-forest-shadow hover:opacity-95",
+      lime: "bg-lime-glow text-forest-shadow active:bg-lime-pill-inner hover:opacity-95",
       forest: "bg-deep-forest text-surface-white hover:opacity-95",
       "outline-forest":
         "bg-transparent border-2 border-deep-forest text-deep-forest hover:bg-sage-mist",
@@ -52,9 +67,22 @@ export function PillButton({
   };
 
   return (
-    <button
+    <motion.button
       type="button"
-      className={`inline-flex items-center justify-center gap-8 rounded-full transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+      disabled={disabled}
+      whileTap={disabled || reduced ? undefined : { scale: 0.97 }}
+      transition={
+        reduced
+          ? REDUCED_TRANSITION
+          : { duration: MOTION_DURATION.instant, ease: MOTION_EASE.standard }
+      }
+      style={{
+        transitionProperty: "background-color, color, opacity",
+        transitionDuration: "var(--motion-duration-instant)",
+        transitionTimingFunction: "var(--motion-ease-standard)",
+        ...style,
+      }}
+      className={`inline-flex items-center justify-center gap-8 rounded-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
         fullWidth ? "w-full" : ""
       } ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       {...props}
@@ -73,6 +101,6 @@ export function PillButton({
         </span>
       )}
       {rightIcon && <span className="shrink-0">{rightIcon}</span>}
-    </button>
+    </motion.button>
   );
 }
