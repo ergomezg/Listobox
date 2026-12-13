@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
 import { useListoBox } from "@/context/ListoBoxContext";
 import { MobileShell } from "@/components/ui/MobileShell";
 import { PullToRefreshContainer } from "@/components/ui/PullToRefreshContainer";
@@ -22,7 +21,6 @@ import { CalendarScreen } from "@/components/screens/CalendarScreen";
 import { ProfileScreen } from "@/components/screens/ProfileScreen";
 
 export default function ListoBoxAppPage() {
-  const router = useRouter();
   const {
     state,
     recipes,
@@ -76,10 +74,15 @@ export default function ListoBoxAppPage() {
       case "checkout-success":
         navigateScreen("home-active");
         break;
+      case "my-box":
+      case "calendar":
+      case "profile":
+        navigateScreen(state.isSubscribedUser ? "home-active" : "home-guest");
+        break;
       case "home-guest":
       case "home-active":
       default:
-        router.back();
+        navigateScreen(state.isSubscribedUser ? "home-active" : "home-guest");
         break;
     }
   };

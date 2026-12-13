@@ -134,35 +134,49 @@ export function WizardStep2Screen() {
           </div>
 
           {/* Sin alergias ni restricciones médicas */}
-          <button
-            type="button"
-            onClick={() => {
-              clearAllergens();
-              navigateScreen("wizard-step-3");
-            }}
-            className="mt-16 w-full flex items-center justify-between gap-12 p-12 rounded-2xl min-h-11 min-w-11 text-left hover:bg-warm-sand/50 transition-colors cursor-pointer"
-          >
-            <div className="flex items-center gap-12">
-              <CheckCircle
-                weight="regular"
-                size={24}
-                className="text-deep-forest shrink-0"
-              />
-              <div>
-                <p className="text-body-sm font-bold text-deep-forest">
-                  Sin alergias ni restricciones médicas
-                </p>
-                <p className="text-caption text-slate-gray">
-                  Puedo consumir todos los ingredientes
-                </p>
-              </div>
-            </div>
-            <CaretRight
-              weight="bold"
-              size={18}
-              className="text-deep-forest shrink-0"
-            />
-          </button>
+          {(() => {
+            const hasNoAllergies = state.vetoedAllergens.length === 0;
+            return (
+              <button
+                type="button"
+                onClick={clearAllergens}
+                className={`mt-16 w-full flex items-center justify-between gap-12 p-12 rounded-2xl min-h-11 min-w-11 text-left transition-colors cursor-pointer ${
+                  hasNoAllergies
+                    ? "bg-sage-mist/75 border border-deep-forest"
+                    : "bg-surface-white/60 border border-warm-sand hover:bg-warm-sand/50"
+                }`}
+              >
+                <div className="flex items-center gap-12">
+                  <CheckCircle
+                    weight={hasNoAllergies ? "fill" : "regular"}
+                    size={24}
+                    className="text-deep-forest shrink-0"
+                  />
+                  <div>
+                    <p className="text-body-sm font-bold text-deep-forest">
+                      Sin alergias ni restricciones médicas
+                    </p>
+                    <p className="text-caption text-slate-gray">
+                      {hasNoAllergies
+                        ? "Activo: Puedes consumir todos los ingredientes del catálogo"
+                        : "Puedo consumir todos los ingredientes"}
+                    </p>
+                  </div>
+                </div>
+                {hasNoAllergies ? (
+                  <span className="px-8 py-2 rounded-full bg-deep-forest text-surface-white text-micro font-bold">
+                    ACTIVO
+                  </span>
+                ) : (
+                  <CaretRight
+                    weight="bold"
+                    size={18}
+                    className="text-deep-forest shrink-0"
+                  />
+                )}
+              </button>
+            );
+          })()}
         </div>
       </div>
 

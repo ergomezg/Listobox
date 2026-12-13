@@ -218,61 +218,86 @@ export function WizardStep4Screen() {
           tiempo real. Conservamos tu selección durante 15 minutos.
         </p>
 
-        <div className="mt-20 flex flex-col gap-10">
-          <PillButton
-            variant="white"
-            size="md"
-            leftIcon={
-              <GoogleLogo weight="bold" size={18} className="text-deep-forest" />
-            }
-            onClick={() => authenticateGuest("google")}
-          >
-            Continuar con Google
-          </PillButton>
-
-          <PillButton
-            variant="whatsapp"
-            size="md"
-            leftIcon={<ChatCenteredText weight="bold" size={18} />}
-            onClick={() => authenticateGuest("whatsapp")}
-          >
-            Acceso rápido vía WhatsApp (+57)
-          </PillButton>
-        </div>
-
-        {/* Divider */}
-        <div className="my-16 flex items-center gap-12">
-          <span className="h-1 flex-1 bg-sage-mist/25" />
-          <span className="text-micro font-bold uppercase tracking-wider text-sage-mist">
-            O CON TU MÓVIL
-          </span>
-          <span className="h-1 flex-1 bg-sage-mist/25" />
-        </div>
-
-        {/* Phone PIN Input Pill */}
-        <div className="bg-cream-canvas rounded-full p-4 pl-16 flex items-center justify-between gap-8 focus-within:ring-2 focus-within:ring-deep-forest focus-within:ring-offset-2">
-          <div className="flex items-center gap-8 min-w-0 flex-1">
-            <span className="text-body-sm font-extrabold text-deep-forest shrink-0">
-              +57
-            </span>
-            <input
-              type="tel"
-              value={phoneInput}
-              onChange={(e) => setPhoneInput(e.target.value)}
-              placeholder="300 123 4567"
-              aria-label="Número de celular en Colombia"
-              className="w-full min-h-11 min-w-11 bg-transparent text-body-sm text-forest-shadow placeholder:text-warm-gray focus:outline-none"
+        {state.isAuthenticated ? (
+          <div className="mt-20 p-16 rounded-2xl bg-cream-canvas text-deep-forest flex items-start gap-12">
+            <CheckCircle
+              weight="fill"
+              size={24}
+              className="text-deep-forest shrink-0 mt-2"
             />
+            <div>
+              <p className="text-body font-bold text-deep-forest">
+                ¡Menú y reserva asegurados!
+              </p>
+              <p className="mt-4 text-body-sm text-slate-gray">
+                Tus ingredientes y porciones de campo quedaron reservados. Ya
+                puedes avanzar al checkout para programar tu entrega.
+              </p>
+            </div>
           </div>
+        ) : (
+          <>
+            <div className="mt-20 flex flex-col gap-10">
+              <PillButton
+                variant="white"
+                size="md"
+                leftIcon={
+                  <GoogleLogo
+                    weight="bold"
+                    size={18}
+                    className="text-deep-forest"
+                  />
+                }
+                onClick={() => authenticateGuest("google")}
+              >
+                Continuar con Google
+              </PillButton>
 
-          <button
-            type="button"
-            onClick={() => authenticateGuest("phone", phoneInput)}
-            className="shrink-0 px-16 py-10 rounded-full bg-deep-forest text-surface-white text-caption font-bold min-h-11 min-w-11 hover:opacity-95 transition-opacity cursor-pointer"
-          >
-            Enviar PIN
-          </button>
-        </div>
+              <PillButton
+                variant="whatsapp"
+                size="md"
+                leftIcon={<ChatCenteredText weight="bold" size={18} />}
+                onClick={() => authenticateGuest("whatsapp")}
+              >
+                Acceso rápido vía WhatsApp (+57)
+              </PillButton>
+            </div>
+
+            {/* Divider */}
+            <div className="my-16 flex items-center gap-12">
+              <span className="h-1 flex-1 bg-sage-mist/25" />
+              <span className="text-micro font-bold uppercase tracking-wider text-sage-mist">
+                O CON TU MÓVIL
+              </span>
+              <span className="h-1 flex-1 bg-sage-mist/25" />
+            </div>
+
+            {/* Phone PIN Input Pill */}
+            <div className="bg-cream-canvas rounded-full p-4 pl-16 flex items-center justify-between gap-8 focus-within:ring-2 focus-within:ring-deep-forest focus-within:ring-offset-2">
+              <div className="flex items-center gap-8 min-w-0 flex-1">
+                <span className="text-body-sm font-extrabold text-deep-forest shrink-0">
+                  +57
+                </span>
+                <input
+                  type="tel"
+                  value={phoneInput}
+                  onChange={(e) => setPhoneInput(e.target.value)}
+                  placeholder="300 123 4567"
+                  aria-label="Número de celular en Colombia"
+                  className="w-full min-h-11 min-w-11 bg-transparent text-body-sm text-forest-shadow placeholder:text-warm-gray focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => authenticateGuest("phone", phoneInput)}
+                className="shrink-0 px-16 py-10 rounded-full bg-deep-forest text-surface-white text-caption font-bold min-h-11 min-w-11 hover:opacity-95 transition-opacity cursor-pointer"
+              >
+                Enviar PIN
+              </button>
+            </div>
+          </>
+        )}
 
         <p className="mt-12 text-center text-micro text-sage-mist/85">
           Al continuar aceptas recibir actualizaciones de tu pedido y
