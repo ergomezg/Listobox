@@ -143,20 +143,42 @@ export function HomeGuestScreen() {
             <div className="flex items-center justify-between gap-8 mb-10">
               <div className="inline-flex items-center gap-6 text-deep-forest text-caption font-bold">
                 <Truck weight="regular" size={16} />
-                <span>Plan Dúo Vital</span>
+                <span>Suscripción semanal flexible</span>
               </div>
               <BadgePill variant="sage">
-                {state.mealsPerWeek} Recetas
+                {state.mealsPerWeek} Recetas/sem
               </BadgePill>
             </div>
 
             <h1 className="text-heading-mobile font-extrabold text-forest-shadow">
-              Esta semana cocinas como Chef en casa.
+              Cocina fresco y variado en 20 min, sin mercar.
             </h1>
 
             <p className="mt-8 text-body-sm text-slate-gray">
-              Ingredientes listos al gramo, recetas paso a paso de autor.
+              Recetas de autor e ingredientes de cosecha local medidos al gramo.
+              Olvídate de planear, mercar y botar comida.
             </p>
+
+            <div className="mt-14 flex items-center gap-8 flex-wrap">
+              <BadgePill
+                variant="sage"
+                icon={<Clock weight="regular" size={14} />}
+              >
+                Listo en 20m
+              </BadgePill>
+              <BadgePill
+                variant="sand"
+                icon={<Leaf weight="regular" size={14} />}
+              >
+                Cero desperdicio
+              </BadgePill>
+              <BadgePill
+                variant="cream"
+                icon={<Sparkle weight="regular" size={14} />}
+              >
+                Sin permanencia
+              </BadgePill>
+            </div>
 
             <div className="mt-16">
               <PillButton
